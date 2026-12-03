@@ -143,14 +143,18 @@ jobs:
       - name: Build iOS release without code signing
         run: flutter build ios --release --no-codesign
 
-      - name: Package iOS app
-        run: ditto -c -k --sequesterRsrc --keepParent build/ios/iphoneos/松匣.app Songxia-iOS-${GITHUB_REF_NAME}.zip
+      - name: Package unsigned iOS IPA
+        run: |
+          mkdir -p ipa-stage/Payload
+          cp -R build/ios/iphoneos/松匣.app ipa-stage/Payload/
+          cd ipa-stage
+          zip -qry "../Songxia-iOS-${GITHUB_REF_NAME}.ipa" Payload
 
       - name: Upload iOS artifact
         uses: actions/upload-artifact@v4
         with:
           name: Songxia-iOS-${{ github.ref_name }}
-          path: Songxia-iOS-${{ github.ref_name }}.zip
+          path: Songxia-iOS-${{ github.ref_name }}.ipa
           if-no-files-found: error
 
   build-android:
