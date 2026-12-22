@@ -26,6 +26,16 @@ jobs:
         run: |
           yes | sdkmanager "platform-tools" "platforms;android-37" "build-tools;37.0.0" "ndk;28.2.13676358" > /dev/null 2>&1 || true
 
+      - name: 写入签名文件
+        run: |
+          echo "${{ secrets.KEYSTORE_B64 }}" | base64 -d > android/app/pinevault.jks
+          cat > android/key.properties <<EOF
+          storeFile=pinevault.jks
+          storePassword=${{ secrets.KEYSTORE_PASSWORD }}
+          keyAlias=${{ secrets.KEY_ALIAS }}
+          keyPassword=${{ secrets.KEY_PASSWORD }}
+          EOF
+
       - name: 拉取依赖
         run: flutter pub get
 
