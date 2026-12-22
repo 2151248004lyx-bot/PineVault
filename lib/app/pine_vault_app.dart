@@ -120,6 +120,7 @@ class _PineVaultAppState extends State<PineVaultApp>
         builder: (context, _) {
           final theme = buildPineTheme(
             primary: _appearance.primary,
+            brightness: _appearance.brightness,
             fontFamily: windowsFontFamily,
           );
           return MultiProvider(
@@ -133,7 +134,7 @@ class _PineVaultAppState extends State<PineVaultApp>
               debugShowCheckedModeBanner: false,
               theme: theme,
               darkTheme: theme,
-              themeMode: ThemeMode.dark,
+              themeMode: _appearance.lightSurface ? ThemeMode.light : ThemeMode.dark,
               home: const _AppRouter(),
             ),
           );

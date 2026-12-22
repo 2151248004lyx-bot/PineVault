@@ -1,7 +1,9 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:path_provider/path_provider.dart';
 
 import '../../core/app_feedback.dart';
 import '../../core/pine_appearance.dart';
@@ -18,15 +20,49 @@ class AppearanceScreen extends StatefulWidget {
 
 class _AppearanceScreenState extends State<AppearanceScreen> {
   static const _themeColors = <({String name, Color color})>[
-    (name: '荧光绿', color: Pine.seed),
-    (name: '樱花粉', color: Pine.sakura),
-    (name: '天青蓝', color: Color(0xFF6FC7FF)),
-    (name: '香芋紫', color: Color(0xFFB79BFF)),
-    (name: '珊瑚橙', color: Color(0xFFFFA45C)),
-    (name: '青柠', color: Color(0xFFC6F26B)),
+    (name: '雾松绿', color: Color(0xFF8FD6B4)),
+    (name: '藕粉', color: Color(0xFFE0A9B8)),
+    (name: '雾蓝', color: Color(0xFF9BB8D3)),
+    (name: '灰紫', color: Color(0xFFB4A7C9)),
+    (name: '暖沙', color: Color(0xFFD9BC97)),
+    (name: '月灰', color: Color(0xFFC2CBD4)),
   ];
 
   bool _busy = false;
+
+  Future<void> _exportBundle() async {
+    try {
+      final raw = await context.pineAppearance.exportBundle();
+      await FilePicker.saveFile(
+        dialogTitle: '保存松匣外观包（含背景图）',
+        fileName: '松匣外观包.pineui',
+        bytes: utf8.encode(raw),
+        mimeType: 'application/octet-stream',
+      );
+      if (!mounted) return;
+      showAppMessage(context, '外观包已保存（含背景图），换手机导入即可');
+    } catch (error) {
+      if (mounted) showAppMessage(context, '导出失败：$error');
+    }
+  }
+
+  Future<void> _importBundle() async {
+    try {
+      final picked = await FilePicker.pickFile(type: FileType.any);
+      if (picked == null) return;
+      final bytes = await picked.readAsBytes();
+      final ok = await context.pineAppearance.importBundle(
+        utf8.decode(bytes, allowMalformed: true),
+      );
+      if (!mounted) return;
+      showAppMessage(
+        context,
+        ok ? '外观包已导入，背景和配色已还原' : '这个文件不是松匣外观包',
+      );
+    } catch (error) {
+      if (mounted) showAppMessage(context, '导入失败：$error');
+    }
+  }
 
   Future<void> _pickCustom(PinePageSlot? slot) async {
     if (_busy) return;
@@ -101,6 +137,62 @@ class _AppearanceScreenState extends State<AppearanceScreen> {
             ),
           ),
           const SizedBox(height: Pine.s20),
+          const _SectionLabel('文字与卡片明暗'),
+          const SizedBox(height: Pine.s10),
+          PineGlassCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '界面明暗',
+                            style: Theme.of(context).textTheme.titleMedium
+                                ?.copyWith(fontWeight: FontWeight.w800),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            '背景亮就用深色字，背景暗就用浅色字',
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(
+                                  color: Theme.of(
+                                    context,
+                                  ).colorScheme.onSurfaceVariant,
+                                ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _ModeChip(
+                        label: '深色背景·浅色字',
+                        selected: !appearance.lightSurface,
+                        onTap: () => appearance.setLightSurface(false),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: _ModeChip(
+                        label: '浅色背景·深色字',
+                        selected: appearance.lightSurface,
+                        onTap: () => appearance.setLightSurface(true),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: Pine.s20),
           const _SectionLabel('画面效果'),
           const SizedBox(height: Pine.s10),
           PineGlassCard(
@@ -149,9 +241,32 @@ class _AppearanceScreenState extends State<AppearanceScreen> {
             ),
           ),
           const SizedBox(height: Pine.s16),
+          Row(
+            children: [
+              Expanded(
+                child: PineGlassButton(
+                  onTap: _exportBundle,
+                  child: const Text('导出外观包'),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: PineGlassButton(
+                  onTap: _importBundle,
+                  child: const Text('导入外观包'),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: Pine.s12),
           Text(
-            '背景图只存在这台手机上，不会写进密码库，也不会上传到 WebDAV。',
-            style: TextStyle(fontSize: 12.5, color: Pine.darkMuted, height: 1.5),
+            '背景图只存在这台手机上。换手机前点“导出外观包”存一份（可丢进坚果云），'
+            '新手机装好后点“导入外观包”就能还原背景和配色。',
+            style: TextStyle(
+              fontSize: 12.5,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+              height: 1.5,
+            ),
           ),
         ],
       ),
@@ -625,6 +740,52 @@ class _ColorDot extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// 明暗模式二选一按钮
+class _ModeChip extends StatelessWidget {
+  const _ModeChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 160),
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+        decoration: BoxDecoration(
+          color: selected
+              ? scheme.primary.withValues(alpha: 0.24)
+              : Colors.transparent,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: selected ? scheme.primary : scheme.outlineVariant,
+            width: selected ? 1.6 : 1,
+          ),
+        ),
+        child: Center(
+          child: Text(
+            label,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
+              color: selected ? scheme.primary : scheme.onSurface,
+            ),
+          ),
+        ),
       ),
     );
   }

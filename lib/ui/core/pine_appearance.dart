@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:archive/archive.dart';
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -63,6 +64,7 @@ class PineAppearance extends ChangeNotifier {
   bool _perPageEnabled = false;
   double _veil = 0.34;
   double _imageBlur = 0;
+  bool _lightSurface = false;
   bool _loaded = false;
 
   Color get primary => _primary;
@@ -70,6 +72,11 @@ class PineAppearance extends ChangeNotifier {
   bool get perPageEnabled => _perPageEnabled;
   double get veil => _veil;
   double get imageBlur => _imageBlur;
+
+  /// 浅底模式：背景偏亮时用深色字，避免白字看不见
+  bool get lightSurface => _lightSurface;
+  Brightness get brightness =>
+      _lightSurface ? Brightness.light : Brightness.dark;
 
   bool pageHasOwn(PinePageSlot slot) =>
       _pagePresets.containsKey(slot) || _pageCustomPaths.containsKey(slot);
@@ -172,6 +179,13 @@ class PineAppearance extends ChangeNotifier {
     _persist();
   }
 
+  void setLightSurface(bool value) {
+    if (_lightSurface == value) return;
+    _lightSurface = value;
+    notifyListeners();
+    _persist();
+  }
+
   Future<void> load() async {
     if (_loaded) return;
     _loaded = true;
@@ -191,6 +205,7 @@ class PineAppearance extends ChangeNotifier {
       _customGlobalPath = map['customGlobal'] as String?;
       _perPageEnabled = map['perPage'] == true;
       _veil = (map['veil'] as num?)?.toDouble() ?? _veil;
+      _lightSurface = map['lightSurface'] as bool? ?? _lightSurface;
       _imageBlur = (map['blur'] as num?)?.toDouble() ?? _imageBlur;
       final pages = map['pages'];
       if (pages is Map) {
@@ -217,25 +232,80 @@ class PineAppearance extends ChangeNotifier {
     }
   }
 
+  Map<String, Object?> toJson() {
+    final pages = <String, String>{
+      for (final e in _pagePresets.entries) e.key.name: 'preset:${e.value.name}',
+      for (final e in _pageCustomPaths.entries) e.key.name: e.value,
+    };
+    return {
+      'primary': _primary.value,
+      'global': _globalPreset.name,
+      'customGlobal': _customGlobalPath,
+      'perPage': _perPageEnabled,
+      'veil': _veil,
+      'lightSurface': _lightSurface,
+      'blur': _imageBlur,
+      'pages': pages,
+    };
+  }
+
   Future<void> _persist() async {
     try {
-      final pages = <String, String>{
-        for (final e in _pagePresets.entries) e.key.name: 'preset:${e.value.name}',
-        for (final e in _pageCustomPaths.entries) e.key.name: e.value,
-      };
-      final payload = jsonEncode({
-        'primary': _primary.value,
-        'global': _globalPreset.name,
-        'customGlobal': _customGlobalPath,
-        'perPage': _perPageEnabled,
-        'veil': _veil,
-        'blur': _imageBlur,
-        'pages': pages,
-      });
+      final payload = jsonEncode(toJson());
       final file = File('${(await _dir()).path}/$_fileName');
       await file.writeAsString(payload, flush: true);
     } catch (_) {
       // 写失败不打断界面。
+    }
+  }
+
+  /// 导出外观包：配置 + 所有自定义背景图，打成单个文本文件，方便换手机带走。
+  Future<String> exportBundle() async {
+    final images = <String, String>{};
+    final dir = await _bgDir();
+    for (final entity in dir.listSync()) {
+      if (entity is File) {
+        final name = entity.uri.pathSegments.last;
+        images[name] = base64Encode(await entity.readAsBytes());
+      }
+    }
+    return jsonEncode({
+      'kind': 'pinevault-ui-appearance',
+      'version': 1,
+      'config': toJson(),
+      'images': images,
+    });
+  }
+
+  /// 导入外观包：图片写回本地目录，配置立即生效。
+  Future<bool> importBundle(String raw) async {
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map || decoded['kind'] != 'pinevault-ui-appearance') {
+        return false;
+      }
+      final images = decoded['images'];
+      if (images is Map) {
+        final dir = await _bgDir();
+        for (final entry in images.entries) {
+          final name = entry.key.toString();
+          final data = base64Decode(entry.value.toString());
+          await File('${dir.path}/$name').writeAsBytes(data, flush: true);
+        }
+      }
+      final config = decoded['config'];
+      if (config is Map<String, dynamic>) {
+        await File('${(await _dir()).path}/$_fileName')
+            .writeAsString(jsonEncode(config), flush: true);
+      }
+      _pagePresets.clear();
+      _pageCustomPaths.clear();
+      _loaded = false;
+      await load();
+      notifyListeners();
+      return true;
+    } catch (_) {
+      return false;
     }
   }
 
@@ -255,6 +325,98 @@ class PineAppearance extends ChangeNotifier {
       await dir.create(recursive: true);
     }
     return dir;
+  }
+
+  /// 把外观设置和所有自定义背景图打成一个 zip，换手机时带走。
+  Future<File> exportToZip(File target) async {
+    await _persist();
+    final archive = Archive();
+    final jsonFile = File('${(await _dir()).path}/$_fileName');
+    if (await jsonFile.exists()) {
+      final bytes = await jsonFile.readAsBytes();
+      archive.addFile(ArchiveFile('ui_appearance.json', bytes.length, bytes));
+    }
+    final dir = await _bgDir();
+    await for (final entity in dir.list()) {
+      if (entity is! File) continue;
+      final bytes = await entity.readAsBytes();
+      final name = entity.uri.pathSegments.last;
+      archive.addFile(ArchiveFile('ui_bg/$name', bytes.length, bytes));
+    }
+    final data = ZipEncoder().encode(archive);
+    await target.writeAsBytes(data, flush: true);
+    return target;
+  }
+
+  /// 导入外观包：图片落到本机目录，旧机器的绝对路径换成新路径。
+  Future<bool> importFromZip(File source) async {
+    try {
+      final bytes = await source.readAsBytes();
+      final archive = ZipDecoder().decodeBytes(bytes);
+      final dir = await _bgDir();
+      final Map<String, String> nameToPath = {};
+      Map<String, dynamic>? payload;
+      for (final entry in archive) {
+        if (!entry.isFile) continue;
+        final data = entry.content as List<int>;
+        if (entry.name == 'ui_appearance.json') {
+          try {
+            payload = jsonDecode(utf8.decode(data)) as Map<String, dynamic>;
+          } catch (_) {}
+          continue;
+        }
+        if (entry.name.startsWith('ui_bg/')) {
+          final name = entry.name.substring('ui_bg/'.length);
+          final file = File('${dir.path}/$name');
+          await file.writeAsBytes(data, flush: true);
+          nameToPath[name] = file.path;
+        }
+      }
+      String? remap(String? oldPath) {
+        if (oldPath == null) return null;
+        final name = oldPath.split('/').last;
+        return nameToPath[name] ?? oldPath;
+      }
+
+      if (payload == null) return false;
+      final pageMap = (payload['pages'] as Map?) ?? const {};
+      _primary = Color((payload['primary'] as num?)?.toInt() ?? _primary.value);
+      final presetName = payload['global'] as String?;
+      _globalPreset = PineBgPreset.values.firstWhere(
+        (item) => item.name == presetName,
+        orElse: () => _globalPreset,
+      );
+      _customGlobalPath = remap(payload['customGlobal'] as String?);
+      _perPageEnabled = payload['perPage'] as bool? ?? _perPageEnabled;
+      _veil = (payload['veil'] as num?)?.toDouble() ?? _veil;
+      _lightSurface = payload['lightSurface'] as bool? ?? _lightSurface;
+      _imageBlur = (payload['blur'] as num?)?.toDouble() ?? _imageBlur;
+      _pagePresets.clear();
+      _pageCustomPaths.clear();
+      pageMap.forEach((key, value) {
+        final slot = PinePageSlot.values.firstWhere(
+          (item) => item.name == key,
+          orElse: () => PinePageSlot.home,
+        );
+        final text = value as String;
+        if (text.startsWith('preset:')) {
+          final name = text.substring('preset:'.length);
+          final preset = PineBgPreset.values.firstWhere(
+            (item) => item.name == name,
+            orElse: () => _globalPreset,
+          );
+          _pagePresets[slot] = preset;
+        } else {
+          final path = remap(text);
+          if (path != null) _pageCustomPaths[slot] = path;
+        }
+      });
+      await _persist();
+      notifyListeners();
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 }
 

@@ -179,16 +179,20 @@ class PineGlassCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final primary = Theme.of(context).colorScheme.primary;
+    final isLight = Theme.of(context).brightness == Brightness.light;
+    // 浅底模式用淡黑玻璃配深色字，深底模式用淡白玻璃配浅色字
+    const lightGlass = Color(0xD9FFFFFF);
+    const lightGlassLine = Color(0x29000000);
     final bg =
         color ??
         (highlighted
             ? primary.withValues(alpha: 0.30)
-            : Pine.glass);
+            : (isLight ? lightGlass : Pine.glass));
     final border =
         borderColor ??
         (highlighted
             ? primary.withValues(alpha: 0.95)
-            : Pine.glassLine);
+            : (isLight ? lightGlassLine : Pine.glassLine));
 
     Widget content = DecoratedBox(
       decoration: BoxDecoration(

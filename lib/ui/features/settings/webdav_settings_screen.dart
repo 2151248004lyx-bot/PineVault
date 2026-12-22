@@ -1,4 +1,8 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import '../../core/pine_appearance.dart';
+import '../../core/pine_background.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/app_feedback.dart';
@@ -51,9 +55,20 @@ class _WebDavSettingsScreenState extends State<WebDavSettingsScreen> {
   Widget build(BuildContext context) {
     final viewModel = context.watch<WebDavSettingsViewModel>();
     final configuration = viewModel.configuration;
-    return Scaffold(
-      appBar: AppBar(title: const Text('坚果云 WebDAV')),
-      body: SafeArea(
+    final appearance = context.pineAppearance;
+    final background = appearance.resolve(PinePageSlot.settings);
+    return PinePage(
+      assetPath: background.assetPath,
+      file: background.filePath == null ? null : File(background.filePath!),
+      veil: appearance.veil,
+      imageBlur: appearance.imageBlur,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        scrolledUnderElevation: 0,
+        surfaceTintColor: Colors.transparent,
+        title: const Text('坚果云 WebDAV'),
+      ),
+      child: SafeArea(
         child: Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(24),

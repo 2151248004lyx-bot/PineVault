@@ -1,4 +1,8 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+import '../../core/pine_appearance.dart';
+import '../../core/pine_background.dart';
 import 'package:provider/provider.dart';
 
 import '../vault/vault_view_model.dart';
@@ -22,9 +26,20 @@ class _SyncHistoryScreenState extends State<SyncHistoryScreen> {
   @override
   Widget build(BuildContext context) {
     final history = context.watch<VaultViewModel>().syncHistory;
-    return Scaffold(
-      appBar: AppBar(title: const Text('同步历史')),
-      body: history.isEmpty
+    final appearance = context.pineAppearance;
+    final background = appearance.resolve(PinePageSlot.settings);
+    return PinePage(
+      assetPath: background.assetPath,
+      file: background.filePath == null ? null : File(background.filePath!),
+      veil: appearance.veil,
+      imageBlur: appearance.imageBlur,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        scrolledUnderElevation: 0,
+        surfaceTintColor: Colors.transparent,
+        title: const Text('同步历史'),
+      ),
+      child: history.isEmpty
           ? const Center(child: Text('还没有同步记录'))
           : ListView.separated(
               padding: const EdgeInsets.all(16),

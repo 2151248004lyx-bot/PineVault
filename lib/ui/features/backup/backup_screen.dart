@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -6,6 +7,8 @@ import 'package:provider/provider.dart';
 
 import '../../../domain/models/backup_entry.dart';
 import '../../core/app_feedback.dart';
+import '../../core/pine_appearance.dart';
+import '../../core/pine_background.dart';
 import 'backup_view_model.dart';
 
 class BackupScreen extends StatefulWidget {
@@ -27,9 +30,20 @@ class _BackupScreenState extends State<BackupScreen> {
   @override
   Widget build(BuildContext context) {
     final viewModel = context.watch<BackupViewModel>();
-    return Scaffold(
-      appBar: AppBar(title: const Text('备份与恢复')),
-      body: ListView(
+    final appearance = context.pineAppearance;
+    final background = appearance.resolve(PinePageSlot.settings);
+    return PinePage(
+      assetPath: background.assetPath,
+      file: background.filePath == null ? null : File(background.filePath!),
+      veil: appearance.veil,
+      imageBlur: appearance.imageBlur,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        scrolledUnderElevation: 0,
+        surfaceTintColor: Colors.transparent,
+        title: const Text('备份与恢复'),
+      ),
+      child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           SwitchListTile(

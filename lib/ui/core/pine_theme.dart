@@ -33,8 +33,8 @@ abstract final class Pine {
   static const lightHairline = Color(0x14202B27);
 
   /// 玻璃卡底色（叠在图片背景上）。
-  static const glass = Color(0x1DFFFFFF); // 11.5%
-  static const glassStrong = Color(0x24FFFFFF); // 14%
+  static const glass = Color(0x59000000); // 深底玻璃 35%，压住背景保证白字清晰
+  static const glassStrong = Color(0x66000000); // 40%
   static const glassLine = Color(0x33FFFFFF); // 20%
 
   // 圆角
