@@ -107,7 +107,7 @@ class _UnlockScreenState extends State<UnlockScreen> {
                     '松匣',
                     textAlign: TextAlign.center,
                     style: theme.textTheme.headlineMedium?.copyWith(
-                      fontSize: 32,
+                      fontSize: 18,
                       fontWeight: FontWeight.w800,
                       letterSpacing: 3,
                       color: Pine.darkInk,
@@ -119,7 +119,7 @@ class _UnlockScreenState extends State<UnlockScreen> {
                     '输入主密码解锁密码库',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: 14.5,
+                      fontSize: 16.5,
                       fontWeight: FontWeight.w600,
                       color: Pine.darkMuted,
                     ),
@@ -189,8 +189,8 @@ class _UnlockScreenState extends State<UnlockScreen> {
                     FilledButton.tonalIcon(
                       key: const Key('device-unlock-vault'),
                       onPressed: widget.busy ? null : widget.onDeviceUnlock,
-                      icon: const Icon(Icons.fingerprint, size: 22),
-                      label: const Text('指纹 / 人脸解锁'),
+                      icon: const Icon(Icons.face_retouching_natural, size: 22),
+                      label: const Text('指纹 / 人脸 / 锁屏密码'),
                     ),
                   ] else ...[
                     const SizedBox(height: Pine.s12),

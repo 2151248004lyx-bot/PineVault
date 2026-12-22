@@ -86,6 +86,16 @@ ThemeData buildPineTheme({
   String? fontFamily,
 }) {
   final dark = brightness == Brightness.dark;
+  // 文字自带描边阴影：不管背景多亮多花，字都立得住，不用靠压暗背景
+  final List<Shadow> _inkShadow = dark
+      ? const [
+          Shadow(color: Color(0xCC000000), blurRadius: 6, offset: Offset(0, 1)),
+          Shadow(color: Color(0x99000000), blurRadius: 14),
+        ]
+      : const [
+          Shadow(color: Color(0xE6FFFFFF), blurRadius: 6, offset: Offset(0, 1)),
+          Shadow(color: Color(0xB3FFFFFF), blurRadius: 14),
+        ];
   final base = ColorScheme.fromSeed(seedColor: primary, brightness: brightness);
   final onPrimary = dark
       ? Color.alphaBlend(Colors.black.withValues(alpha: 0.72), primary)
@@ -123,21 +133,55 @@ ThemeData buildPineTheme({
       headlineMedium: baseText.headlineMedium?.copyWith(
         fontWeight: FontWeight.w800,
         letterSpacing: -0.4,
+        fontSize: 18,
+        shadows: _inkShadow,
       ),
       titleLarge: baseText.titleLarge?.copyWith(
-        fontWeight: FontWeight.w700,
+        fontWeight: FontWeight.w800,
         letterSpacing: -0.2,
+        fontSize: 18,
+        shadows: _inkShadow,
       ),
       titleMedium: baseText.titleMedium?.copyWith(
-        fontWeight: FontWeight.w700,
+        fontWeight: FontWeight.w800,
+        fontSize: 18,
+        shadows: _inkShadow,
       ),
-      titleSmall: baseText.titleSmall?.copyWith(fontWeight: FontWeight.w600),
-      bodyLarge: baseText.bodyLarge?.copyWith(fontSize: 16, height: 1.45),
-      bodyMedium: baseText.bodyMedium?.copyWith(fontSize: 15, height: 1.45),
-      bodySmall: baseText.bodySmall?.copyWith(fontSize: 13.5),
-      labelLarge: baseText.labelLarge?.copyWith(
+      titleSmall: baseText.titleSmall?.copyWith(
         fontWeight: FontWeight.w700,
-        fontSize: 15.5,
+        fontSize: 16,
+        shadows: _inkShadow,
+      ),
+      bodyLarge: baseText.bodyLarge?.copyWith(
+        fontSize: 17,
+        height: 1.45,
+        fontWeight: FontWeight.w600,
+        shadows: _inkShadow,
+      ),
+      bodyMedium: baseText.bodyMedium?.copyWith(
+        fontSize: 16,
+        height: 1.45,
+        fontWeight: FontWeight.w500,
+        shadows: _inkShadow,
+      ),
+      bodySmall: baseText.bodySmall?.copyWith(
+        fontSize: 16.5,
+        height: 1.4,
+        shadows: _inkShadow,
+      ),
+      labelLarge: baseText.labelLarge?.copyWith(
+        fontWeight: FontWeight.w800,
+        fontSize: 17,
+        shadows: _inkShadow,
+      ),
+      labelMedium: baseText.labelMedium?.copyWith(
+        fontSize: 16,
+        fontWeight: FontWeight.w700,
+        shadows: _inkShadow,
+      ),
+      labelSmall: baseText.labelSmall?.copyWith(
+        fontSize: 14.5,
+        shadows: _inkShadow,
       ),
     ),
     appBarTheme: AppBarTheme(
@@ -152,7 +196,7 @@ ThemeData buildPineTheme({
       ),
       titleTextStyle: baseText.titleLarge?.copyWith(
         fontWeight: FontWeight.w800,
-        fontSize: 21,
+        fontSize: 18,
         color: dark ? Pine.darkInk : Pine.lightInk,
       ),
     ),
@@ -234,12 +278,12 @@ ThemeData buildPineTheme({
       ),
       shape: const StadiumBorder(),
       labelStyle: TextStyle(
-        fontSize: 14.5,
+        fontSize: 16.5,
         fontWeight: FontWeight.w700,
         color: dark ? Pine.darkInk : Pine.lightInk,
       ),
       secondaryLabelStyle: TextStyle(
-        fontSize: 14.5,
+        fontSize: 16.5,
         fontWeight: FontWeight.w800,
         color: onPrimary,
       ),
@@ -276,12 +320,12 @@ ThemeData buildPineTheme({
         color: dark ? Pine.darkInk : Pine.lightInk,
       ),
       subtitleTextStyle: TextStyle(
-        fontSize: 13.5,
+        fontSize: 15.5,
         height: 1.35,
         color: dark ? Pine.darkMuted : Pine.lightMuted,
       ),
       leadingAndTrailingTextStyle: TextStyle(
-        fontSize: 14,
+        fontSize: 16,
         color: dark ? Pine.darkMuted : Pine.lightMuted,
       ),
     ),
@@ -299,13 +343,13 @@ ThemeData buildPineTheme({
     ),
     dialogTheme: DialogThemeData(
       backgroundColor: dark
-          ? const Color(0xF214221B)
-          : const Color(0xFAFFFFFF),
+          ? const Color(0xD912221B)
+          : const Color(0xE6FFFFFF),
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
       titleTextStyle: TextStyle(
-        fontSize: 21,
+        fontSize: 18,
         fontWeight: FontWeight.w800,
         color: dark ? Pine.darkInk : Pine.lightInk,
       ),
@@ -322,7 +366,7 @@ ThemeData buildPineTheme({
       ),
     ),
     bottomSheetTheme: BottomSheetThemeData(
-      backgroundColor: dark ? const Color(0xF212221B) : Colors.white,
+      backgroundColor: dark ? const Color(0xD912221B) : const Color(0xEAFFFFFF),
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       showDragHandle: true,
@@ -333,7 +377,7 @@ ThemeData buildPineTheme({
       ),
     ),
     popupMenuTheme: PopupMenuThemeData(
-      color: dark ? const Color(0xF214221B) : Colors.white,
+      color: dark ? const Color(0xE012221B) : const Color(0xEAFFFFFF),
       surfaceTintColor: Colors.transparent,
       elevation: 8,
       shape: RoundedRectangleBorder(
@@ -396,7 +440,7 @@ ThemeData buildPineTheme({
       backgroundColor: dark ? const Color(0xFF172A22) : null,
       contentTextStyle: TextStyle(
         color: dark ? Pine.darkInk : null,
-        fontSize: 14.5,
+        fontSize: 16.5,
       ),
       behavior: SnackBarBehavior.floating,
       shape: RoundedRectangleBorder(

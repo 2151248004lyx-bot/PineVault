@@ -263,7 +263,7 @@ class _AppearanceScreenState extends State<AppearanceScreen> {
             '背景图只存在这台手机上。换手机前点“导出外观包”存一份（可丢进坚果云），'
             '新手机装好后点“导入外观包”就能还原背景和配色。',
             style: TextStyle(
-              fontSize: 12.5,
+              fontSize: 14.5,
               color: Theme.of(context).colorScheme.onSurfaceVariant,
               height: 1.5,
             ),
@@ -285,11 +285,11 @@ class _SectionLabel extends StatelessWidget {
       padding: const EdgeInsets.only(left: 4),
       child: Text(
         text,
-        style: const TextStyle(
-          fontSize: 13,
+        style: TextStyle(
+          fontSize: 15,
           fontWeight: FontWeight.w800,
           letterSpacing: 1.6,
-          color: Pine.darkMuted,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
         ),
       ),
     );
@@ -390,9 +390,11 @@ class _Thumb extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontSize: 11.5,
+              fontSize: 13.5,
               fontWeight: FontWeight.w700,
-              color: selected ? primary : Pine.darkMuted,
+              color: selected
+                          ? primary
+                          : Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
         ],
@@ -426,18 +428,18 @@ class _SwitchRow extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
-                    color: Pine.darkInk,
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
                 const SizedBox(height: 3),
                 Text(
                   subtitle,
-                  style: const TextStyle(
-                    fontSize: 12.5,
-                    color: Pine.darkMuted,
+                  style: TextStyle(
+                    fontSize: 14.5,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                     height: 1.4,
                   ),
                 ),
@@ -504,27 +506,29 @@ class _PageRow extends StatelessWidget {
                 children: [
                   Text(
                     slot.label,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 15.5,
                       fontWeight: FontWeight.w700,
-                      color: Pine.darkInk,
+                      color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     following ? '跟随默认背景' : label,
                     style: TextStyle(
-                      fontSize: 12.5,
-                      color: following ? Pine.darkMuted : primary,
+                      fontSize: 14.5,
+                      color: following
+                          ? Theme.of(context).colorScheme.onSurfaceVariant
+                          : primary,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
                 ],
               ),
             ),
-            const Icon(
+            Icon(
               Icons.chevron_right_rounded,
-              color: Pine.darkMuted,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
               size: 20,
             ),
           ],
@@ -550,10 +554,10 @@ class _PageRow extends StatelessWidget {
               children: [
                 Text(
                   '${slot.label}的背景',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w800,
-                    color: Pine.darkInk,
+                    color: Theme.of(context).colorScheme.onSurface,
                   ),
                 ),
                 const SizedBox(height: Pine.s12),
@@ -573,12 +577,12 @@ class _PageRow extends StatelessWidget {
                       borderRadius: BorderRadius.circular(Pine.rMd),
                       border: Border.all(color: Pine.glassLine),
                     ),
-                    child: const Text(
+                    child: Text(
                       '跟随默认背景',
                       style: TextStyle(
                         fontSize: 15.5,
                         fontWeight: FontWeight.w700,
-                        color: Pine.darkInk,
+                        color: Theme.of(context).colorScheme.onSurface,
                       ),
                     ),
                   ),
@@ -658,17 +662,17 @@ class _SliderRow extends StatelessWidget {
             Expanded(
               child: Text(
                 title,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
-                  color: Pine.darkInk,
+                  color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
             ),
             Text(
               label,
               style: TextStyle(
-                fontSize: 13,
+                fontSize: 15,
                 fontWeight: FontWeight.w800,
                 color: primary,
               ),
@@ -677,7 +681,10 @@ class _SliderRow extends StatelessWidget {
         ),
         Text(
           subtitle,
-          style: const TextStyle(fontSize: 12.5, color: Pine.darkMuted),
+          style: TextStyle(
+            fontSize: 14.5,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
         ),
         SliderTheme(
           data: SliderTheme.of(context).copyWith(
@@ -723,7 +730,10 @@ class _ColorDot extends StatelessWidget {
               color: color,
               shape: BoxShape.circle,
               border: selected
-                  ? Border.all(color: Colors.white, width: 2.4)
+                  ? Border.all(
+                      color: Theme.of(context).colorScheme.onPrimary,
+                      width: 2.4,
+                    )
                   : Border.all(color: Pine.glassLine),
             ),
             child: selected
@@ -734,9 +744,11 @@ class _ColorDot extends StatelessWidget {
           Text(
             name,
             style: TextStyle(
-              fontSize: 11.5,
+              fontSize: 13.5,
               fontWeight: FontWeight.w700,
-              color: selected ? Colors.white : Pine.darkMuted,
+              color: selected
+                  ? Theme.of(context).colorScheme.onPrimary
+                  : Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
         ],
@@ -780,7 +792,7 @@ class _ModeChip extends StatelessWidget {
             label,
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontSize: 13,
+              fontSize: 15,
               fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
               color: selected ? scheme.primary : scheme.onSurface,
             ),

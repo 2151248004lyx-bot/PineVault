@@ -181,8 +181,8 @@ class PineGlassCard extends StatelessWidget {
     final primary = Theme.of(context).colorScheme.primary;
     final isLight = Theme.of(context).brightness == Brightness.light;
     // 浅底模式用淡黑玻璃配深色字，深底模式用淡白玻璃配浅色字
-    const lightGlass = Color(0xD9FFFFFF);
-    const lightGlassLine = Color(0x29000000);
+    const lightGlass = Color(0x8CFFFFFF); // 55% 白，透出背景纹理
+    const lightGlassLine = Color(0x24000000);
     final bg =
         color ??
         (highlighted

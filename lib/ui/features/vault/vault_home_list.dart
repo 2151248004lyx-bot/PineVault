@@ -206,7 +206,7 @@ class _GroupChips extends StatelessWidget {
             child: Text(
               '$count',
               style: TextStyle(
-                fontSize: 11.5,
+                fontSize: 13.5,
                 fontWeight: FontWeight.w800,
                 color: selected
                     ? Theme.of(context).colorScheme.onPrimary
@@ -336,7 +336,7 @@ class _VaultRow extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           textAlign: TextAlign.center,
                           style: theme.textTheme.titleLarge?.copyWith(
-                            fontSize: 22,
+                            fontSize: 18,
                             fontWeight: FontWeight.w800,
                             color: Pine.darkInk,
                             shadows: pineTextShadow,
@@ -361,7 +361,7 @@ class _VaultRow extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodySmall?.copyWith(
-                      fontSize: 13.5,
+                      fontSize: 15.5,
                       fontWeight: FontWeight.w600,
                       color: Pine.darkMuted,
                     ),
@@ -373,7 +373,7 @@ class _VaultRow extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodySmall?.copyWith(
-                      fontSize: 13,
+                      fontSize: 15,
                       fontWeight: FontWeight.w700,
                       letterSpacing: viewModel.showPasswords ? 0.6 : 2.2,
                       color: primary,
@@ -458,7 +458,7 @@ class _HomeTotpLineState extends State<_HomeTotpLine> {
           Text(
             displayCode,
             style: theme.textTheme.titleSmall?.copyWith(
-              fontSize: 14,
+              fontSize: 16,
               fontWeight: FontWeight.w700,
               letterSpacing: 1.6,
               color: expiring ? theme.colorScheme.error : theme.colorScheme.primary,
