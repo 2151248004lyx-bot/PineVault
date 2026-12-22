@@ -53,6 +53,9 @@ android {
         release {
             if (keystorePropertiesFile.exists()) {
                 signingConfig = signingConfigs.getByName("release")
+            } else {
+                // 没有提供正式签名时回退到 debug 签名，保证 CI 能出可直接安装的包
+                signingConfig = signingConfigs.getByName("debug")
             }
         }
     }
