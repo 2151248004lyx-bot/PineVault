@@ -260,21 +260,136 @@ ThemeData buildPineTheme({
       linearMinHeight: 2,
     ),
     listTileTheme: ListTileThemeData(
-      iconColor: dark ? Pine.darkMuted : Pine.lightMuted,
+      iconColor: dark ? Pine.darkInk : Pine.lightInk,
       textColor: dark ? Pine.darkInk : Pine.lightInk,
+      minVerticalPadding: 14,
+      contentPadding: const EdgeInsets.symmetric(
+        horizontal: Pine.s16,
+        vertical: 4,
+      ),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(Pine.rMd),
+      ),
+      titleTextStyle: TextStyle(
+        fontSize: 16.5,
+        fontWeight: FontWeight.w700,
+        color: dark ? Pine.darkInk : Pine.lightInk,
+      ),
+      subtitleTextStyle: TextStyle(
+        fontSize: 13.5,
+        height: 1.35,
+        color: dark ? Pine.darkMuted : Pine.lightMuted,
+      ),
+      leadingAndTrailingTextStyle: TextStyle(
+        fontSize: 14,
+        color: dark ? Pine.darkMuted : Pine.lightMuted,
+      ),
+    ),
+    cardTheme: CardThemeData(
+      color: dark ? Pine.glass : Colors.white,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      margin: const EdgeInsets.symmetric(vertical: 6),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(Pine.rCard),
+        side: BorderSide(
+          color: dark ? Pine.glassLine : Pine.lightHairline,
+        ),
+      ),
     ),
     dialogTheme: DialogThemeData(
-      backgroundColor: dark ? const Color(0xFF10201A) : Colors.white,
+      backgroundColor: dark
+          ? const Color(0xF214221B)
+          : const Color(0xFAFFFFFF),
       surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+      titleTextStyle: TextStyle(
+        fontSize: 21,
+        fontWeight: FontWeight.w800,
+        color: dark ? Pine.darkInk : Pine.lightInk,
+      ),
+      contentTextStyle: TextStyle(
+        fontSize: 15,
+        height: 1.45,
+        color: dark ? Pine.darkInk : Pine.lightInk,
+      ),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(Pine.rLg),
+        borderRadius: BorderRadius.circular(28),
+        side: BorderSide(
+          color: dark ? Pine.glassLine : Pine.lightHairline,
+        ),
       ),
     ),
     bottomSheetTheme: BottomSheetThemeData(
-      backgroundColor: dark ? const Color(0xFF10201A) : Colors.white,
+      backgroundColor: dark ? const Color(0xF212221B) : Colors.white,
       surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      showDragHandle: true,
+      dragHandleColor: dark ? Colors.white24 : Colors.black26,
+      dragHandleSize: const Size(44, 4),
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(Pine.rLg)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+      ),
+    ),
+    popupMenuTheme: PopupMenuThemeData(
+      color: dark ? const Color(0xF214221B) : Colors.white,
+      surfaceTintColor: Colors.transparent,
+      elevation: 8,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(
+          color: dark ? Pine.glassLine : Pine.lightHairline,
+        ),
+      ),
+      textStyle: TextStyle(
+        fontSize: 15.5,
+        fontWeight: FontWeight.w600,
+        color: dark ? Pine.darkInk : Pine.lightInk,
+      ),
+    ),
+    sliderTheme: SliderThemeData(
+      trackHeight: 6,
+      activeTrackColor: scheme.primary,
+      inactiveTrackColor: dark ? Colors.white24 : Colors.black12,
+      thumbColor: scheme.primary,
+      overlayColor: scheme.primary.withValues(alpha: 0.14),
+      thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 11),
+      overlayShape: const RoundSliderOverlayShape(overlayRadius: 22),
+    ),
+    checkboxTheme: CheckboxThemeData(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+      side: BorderSide(
+        color: dark ? Pine.glassLine : Pine.lightHairline,
+        width: 1.4,
+      ),
+      fillColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected)
+            ? scheme.primary
+            : Colors.transparent,
+      ),
+      checkColor: WidgetStatePropertyAll(onPrimary),
+    ),
+    radioTheme: RadioThemeData(
+      fillColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected)
+            ? scheme.primary
+            : (dark ? Pine.darkMuted : Pine.lightMuted),
+      ),
+    ),
+    segmentedButtonTheme: SegmentedButtonThemeData(
+      style: ButtonStyle(
+        textStyle: const WidgetStatePropertyAll(
+          TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+        ),
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+          ),
+        ),
+        side: WidgetStatePropertyAll(
+          BorderSide(color: dark ? Pine.glassLine : Pine.lightHairline),
+        ),
       ),
     ),
     snackBarTheme: SnackBarThemeData(
@@ -292,12 +407,22 @@ ThemeData buildPineTheme({
       thumbColor: WidgetStateProperty.resolveWith(
         (states) => states.contains(WidgetState.selected)
             ? onPrimary
-            : Colors.white,
+            : (dark ? Pine.darkMuted : Colors.white),
       ),
       trackColor: WidgetStateProperty.resolveWith(
         (states) => states.contains(WidgetState.selected)
             ? primary
             : (dark ? Colors.white24 : Colors.black12),
+      ),
+      trackOutlineColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected)
+            ? primary
+            : (dark ? Pine.glassLine : Pine.lightHairline),
+      ),
+      thumbIcon: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected)
+            ? const Icon(Icons.check, size: 16, color: Colors.black87)
+            : null,
       ),
     ),
   );

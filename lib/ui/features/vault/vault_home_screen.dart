@@ -184,7 +184,7 @@ class _VaultHomeScreenState extends State<VaultHomeScreen>
                       ? Icons.phonelink_lock
                       : Icons.phonelink_lock_outlined,
                   label: viewModel.deviceUnlockSupported
-                      ? (viewModel.deviceUnlockEnabled ? '关闭设备验证解锁' : '设备验证解锁')
+                      ? (viewModel.deviceUnlockEnabled ? '关闭指纹 / 人脸解锁' : '指纹 / 人脸解锁')
                       : '设备验证不可用',
                   active: viewModel.deviceUnlockEnabled,
                 ),

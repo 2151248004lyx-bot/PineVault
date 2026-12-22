@@ -8,8 +8,14 @@ Future<void> _showItemActions(BuildContext context, VaultItem item) async {
     useSafeArea: true,
     showDragHandle: true,
     builder: (context) => SafeArea(
-      child: Wrap(
-        children: [
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * 0.62,
+        ),
+        child: ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.only(bottom: 24),
+          children: [
           ListTile(
             title: Text(item.title),
             subtitle: const Text('选择操作'),
@@ -54,8 +60,9 @@ Future<void> _showItemActions(BuildContext context, VaultItem item) async {
                 ? null
                 : () => Navigator.pop(context, _ItemAction.openWebsite),
           ),
-          const SizedBox(height: 20),
-        ],
+          const SizedBox(height: 8),
+          ],
+        ),
       ),
     ),
   );

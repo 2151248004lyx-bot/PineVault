@@ -186,11 +186,21 @@ class _UnlockScreenState extends State<UnlockScreen> {
                   ),
                   if (widget.deviceUnlockEnabled) ...[
                     const SizedBox(height: Pine.s12),
-                    OutlinedButton.icon(
+                    FilledButton.tonalIcon(
                       key: const Key('device-unlock-vault'),
                       onPressed: widget.busy ? null : widget.onDeviceUnlock,
-                      icon: const Icon(Icons.fingerprint),
-                      label: const Text('使用设备验证解锁'),
+                      icon: const Icon(Icons.fingerprint, size: 22),
+                      label: const Text('指纹 / 人脸解锁'),
+                    ),
+                  ] else ...[
+                    const SizedBox(height: Pine.s12),
+                    Text(
+                      '想不用输密码？进库后在右上角菜单开启「指纹 / 人脸解锁」',
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: Pine.muted(context),
+                        height: 1.4,
+                      ),
                     ),
                   ],
                   const SizedBox(height: Pine.s24),
