@@ -1,6 +1,10 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 
-import '../../core/vault_brand.dart';
+import '../../core/pine_appearance.dart';
+import '../../core/pine_background.dart';
+import '../../core/pine_theme.dart';
 
 typedef UnlockVaultCallback = Future<void> Function(String masterPassword);
 
@@ -55,82 +59,159 @@ class _UnlockScreenState extends State<UnlockScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 440),
-              child: Form(
-                key: _formKey,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const Align(child: VaultBrand()),
-                    const SizedBox(height: 40),
-                    Text(
-                      '解锁密码库',
-                      style: Theme.of(context).textTheme.headlineMedium,
+    final theme = Theme.of(context);
+    final appearance = context.pineAppearance;
+    final background = appearance.resolve(PinePageSlot.unlock);
+    final hasError =
+        widget.errorMessage != null && widget.errorMessage!.trim().isNotEmpty;
+    return PinePage(
+      assetPath: background.assetPath,
+      file: background.filePath == null ? null : File(background.filePath!),
+      veil: appearance.veil,
+      imageBlur: appearance.imageBlur,
+      child: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(Pine.s24),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 400),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 96,
+                      height: 96,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(30),
+                        boxShadow: [
+                          BoxShadow(
+                            color: theme.colorScheme.primary.withValues(
+                              alpha: 0.28,
+                            ),
+                            blurRadius: 30,
+                            offset: const Offset(0, 12),
+                          ),
+                        ],
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: Image.asset(
+                        'assets/ui/icon/app_icon.png',
+                        fit: BoxFit.cover,
+                      ),
                     ),
-                    const SizedBox(height: 24),
-                    TextFormField(
-                      key: const Key('unlock-password'),
-                      controller: _passwordController,
-                      autofocus: true,
-                      obscureText: _obscurePassword,
-                      enableSuggestions: false,
-                      autocorrect: false,
-                      onFieldSubmitted: (_) => _submit(),
-                      decoration: InputDecoration(
-                        labelText: '主密码',
-                        prefixIcon: const Icon(Icons.key_outlined),
-                        suffixIcon: IconButton(
-                          onPressed: () => setState(
-                            () => _obscurePassword = !_obscurePassword,
-                          ),
-                          icon: Icon(
-                            _obscurePassword
-                                ? Icons.visibility_outlined
-                                : Icons.visibility_off_outlined,
-                          ),
+                  ),
+                  const SizedBox(height: Pine.s18),
+                  Text(
+                    '松匣',
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.headlineMedium?.copyWith(
+                      fontSize: 32,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 3,
+                      color: Pine.darkInk,
+                      shadows: pineTextShadow,
+                    ),
+                  ),
+                  const SizedBox(height: Pine.s8),
+                  const Text(
+                    '输入主密码解锁密码库',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w600,
+                      color: Pine.darkMuted,
+                    ),
+                  ),
+                  const SizedBox(height: Pine.s32),
+                  TextFormField(
+                    key: const Key('unlock-password'),
+                    controller: _passwordController,
+                    autofocus: true,
+                    obscureText: _obscurePassword,
+                    enableSuggestions: false,
+                    autocorrect: false,
+                    onFieldSubmitted: (_) => _submit(),
+                    style: const TextStyle(fontSize: 17, letterSpacing: 1.4),
+                    decoration: InputDecoration(
+                      hintText: '输入主密码',
+                      prefixIcon: const Icon(Icons.lock_outline_rounded),
+                      suffixIcon: IconButton(
+                        tooltip: _obscurePassword ? '显示密码' : '隐藏密码',
+                        onPressed: () =>
+                            setState(() => _obscurePassword = !_obscurePassword),
+                        icon: Icon(
+                          _obscurePassword
+                              ? Icons.visibility_outlined
+                              : Icons.visibility_off_outlined,
                         ),
                       ),
-                      validator: (value) =>
-                          (value ?? '').isEmpty ? '请输入主密码' : null,
                     ),
-                    if (widget.errorMessage case final message?) ...[
-                      const SizedBox(height: 16),
-                      Text(
-                        message,
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.error,
+                    validator: (value) =>
+                        (value ?? '').isEmpty ? '请输入主密码' : null,
+                  ),
+                  if (hasError) ...[
+                    const SizedBox(height: Pine.s12),
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.error_outline,
+                          size: 16,
+                          color: theme.colorScheme.error,
                         ),
-                      ),
-                    ],
-                    const SizedBox(height: 24),
-                    FilledButton.icon(
-                      key: const Key('unlock-vault'),
-                      onPressed: widget.busy ? null : _submit,
-                      icon: widget.busy
-                          ? const SizedBox.square(
-                              dimension: 18,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Icon(Icons.lock_open_outlined),
-                      label: Text(widget.busy ? '正在解锁…' : '解锁'),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            widget.errorMessage!,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.error,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                    if (widget.deviceUnlockEnabled) ...[
-                      const SizedBox(height: 12),
-                      OutlinedButton.icon(
-                        key: const Key('device-unlock-vault'),
-                        onPressed: widget.busy ? null : widget.onDeviceUnlock,
-                        icon: const Icon(Icons.fingerprint),
-                        label: const Text('使用设备验证解锁'),
-                      ),
-                    ],
                   ],
-                ),
+                  const SizedBox(height: Pine.s20),
+                  FilledButton.icon(
+                    key: const Key('unlock-vault'),
+                    onPressed: widget.busy ? null : _submit,
+                    icon: widget.busy
+                        ? const SizedBox.square(
+                            dimension: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.lock_open_rounded),
+                    label: Text(widget.busy ? '正在解锁…' : '解锁'),
+                  ),
+                  if (widget.deviceUnlockEnabled) ...[
+                    const SizedBox(height: Pine.s12),
+                    OutlinedButton.icon(
+                      key: const Key('device-unlock-vault'),
+                      onPressed: widget.busy ? null : widget.onDeviceUnlock,
+                      icon: const Icon(Icons.fingerprint),
+                      label: const Text('使用设备验证解锁'),
+                    ),
+                  ],
+                  const SizedBox(height: Pine.s24),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.shield_outlined,
+                        size: 14,
+                        color: Pine.muted(context),
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        '本地加密 · 主密码不上传',
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: Pine.muted(context),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ),
           ),

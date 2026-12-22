@@ -1,4 +1,9 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
+
+import '../../core/pine_appearance.dart';
+import '../../core/pine_background.dart';
 
 import '../../core/vault_brand.dart';
 import 'restore_screen.dart';
@@ -38,8 +43,14 @@ class _SetupScreenState extends State<SetupScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
+    final appearance = context.pineAppearance;
+    final background = appearance.resolve(PinePageSlot.settings);
+    return PinePage(
+      assetPath: background.assetPath,
+      file: background.filePath == null ? null : File(background.filePath!),
+      veil: appearance.veil,
+      imageBlur: appearance.imageBlur,
+      child: SafeArea(
         child: Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(24),

@@ -121,37 +121,6 @@ Future<void> _launchWebsite(BuildContext context, String value) async {
   }
 }
 
-class _EmptyVault extends StatelessWidget {
-  const _EmptyVault({required this.hasQuery});
-
-  final bool hasQuery;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            hasQuery ? Icons.search_off : Icons.key_off_outlined,
-            size: 56,
-            color: Theme.of(context).colorScheme.outline,
-          ),
-          const SizedBox(height: 16),
-          Text(
-            hasQuery ? '没有匹配的条目' : '密码库还是空的',
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
-          if (!hasQuery) ...[
-            const SizedBox(height: 8),
-            const Text('点击“新建”保存第一条密码。'),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
 Future<void> _openEditor(
   BuildContext context,
   VaultViewModel viewModel, [

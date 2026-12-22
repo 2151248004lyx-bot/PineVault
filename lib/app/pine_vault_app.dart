@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../ui/core/pine_appearance.dart';
+import '../ui/core/pine_theme.dart';
 import '../ui/features/onboarding/setup_screen.dart';
 import '../ui/features/backup/backup_view_model.dart';
 import '../ui/features/settings/webdav_settings_view_model.dart';
@@ -32,6 +34,7 @@ class PineVaultApp extends StatefulWidget {
 class _PineVaultAppState extends State<PineVaultApp>
     with WidgetsBindingObserver {
   static const _backgroundLockDelay = Duration(seconds: 60);
+  final PineAppearance _appearance = PineAppearance();
   Timer? _backgroundLockTimer;
   DateTime? _backgroundedAt;
   bool _lockedForBackgroundTimeout = false;
@@ -40,6 +43,7 @@ class _PineVaultAppState extends State<PineVaultApp>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _appearance.load();
   }
 
   @override
@@ -109,75 +113,31 @@ class _PineVaultAppState extends State<PineVaultApp>
     final windowsFontFamily = defaultTargetPlatform == TargetPlatform.windows
         ? 'Microsoft YaHei UI'
         : null;
-    final lightScheme = ColorScheme.fromSeed(
-      seedColor: const Color(0xFF176B52),
-    );
-    final darkScheme = ColorScheme.fromSeed(
-      seedColor: const Color(0xFF72D7B2),
-      brightness: Brightness.dark,
-    );
-    return MultiProvider(
-      providers: [
-        ChangeNotifierProvider.value(value: widget.vaultViewModel),
-        ChangeNotifierProvider.value(value: widget.webDavSettingsViewModel),
-        ChangeNotifierProvider.value(value: widget.backupViewModel),
-      ],
-      child: MaterialApp(
-        title: '松匣',
-        debugShowCheckedModeBanner: false,
-        theme: ThemeData(
-          colorScheme: lightScheme,
-          fontFamily: windowsFontFamily,
-          useMaterial3: true,
-          inputDecorationTheme: InputDecorationTheme(
-            filled: true,
-            fillColor: lightScheme.surfaceContainerLow,
-            isDense: true,
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 14,
-              vertical: 14,
+    return PineAppearanceScope(
+      appearance: _appearance,
+      child: AnimatedBuilder(
+        animation: _appearance,
+        builder: (context, _) {
+          final theme = buildPineTheme(
+            primary: _appearance.primary,
+            fontFamily: windowsFontFamily,
+          );
+          return MultiProvider(
+            providers: [
+              ChangeNotifierProvider.value(value: widget.vaultViewModel),
+              ChangeNotifierProvider.value(value: widget.webDavSettingsViewModel),
+              ChangeNotifierProvider.value(value: widget.backupViewModel),
+            ],
+            child: MaterialApp(
+              title: '松匣',
+              debugShowCheckedModeBanner: false,
+              theme: theme,
+              darkTheme: theme,
+              themeMode: ThemeMode.dark,
+              home: const _AppRouter(),
             ),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.all(Radius.circular(14)),
-              borderSide: BorderSide.none,
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.all(Radius.circular(14)),
-              borderSide: BorderSide.none,
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.all(Radius.circular(14)),
-              borderSide: BorderSide(color: lightScheme.primary, width: 1.5),
-            ),
-          ),
-        ),
-        darkTheme: ThemeData(
-          colorScheme: darkScheme,
-          fontFamily: windowsFontFamily,
-          useMaterial3: true,
-          inputDecorationTheme: InputDecorationTheme(
-            filled: true,
-            fillColor: darkScheme.surfaceContainerLow,
-            isDense: true,
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 14,
-              vertical: 14,
-            ),
-            border: const OutlineInputBorder(
-              borderRadius: BorderRadius.all(Radius.circular(14)),
-              borderSide: BorderSide.none,
-            ),
-            enabledBorder: const OutlineInputBorder(
-              borderRadius: BorderRadius.all(Radius.circular(14)),
-              borderSide: BorderSide.none,
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: const BorderRadius.all(Radius.circular(14)),
-              borderSide: BorderSide(color: darkScheme.primary, width: 1.5),
-            ),
-          ),
-        ),
-        home: const _AppRouter(),
+          );
+        },
       ),
     );
   }

@@ -1,5 +1,6 @@
-import 'dart:math' as math;
 import 'dart:async';
+import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
@@ -17,6 +18,12 @@ import '../../../domain/models/vault_item.dart';
 import '../../../domain/models/vault_group.dart';
 import '../../core/vault_brand.dart';
 import '../../core/app_feedback.dart';
+import '../../core/pine_appearance.dart';
+import '../../core/pine_background.dart';
+import '../../core/pine_brand_icon.dart';
+import '../../core/pine_theme.dart';
+import '../../core/pine_widgets.dart';
+import '../appearance/appearance_screen.dart';
 import '../settings/change_master_password_dialog.dart';
 import '../settings/device_unlock_sheet.dart';
 import '../settings/sync_history_screen.dart';
@@ -81,9 +88,15 @@ class _VaultHomeScreenState extends State<VaultHomeScreen>
     final isWideLayout =
         MediaQuery.sizeOf(context).width >= _wideLayoutMinWidth;
     _scheduleAutomaticBackupCheck(viewModel);
-    return Scaffold(
+    final appearance = context.pineAppearance;
+    final background = appearance.resolve(PinePageSlot.home);
+    return PinePage(
+      assetPath: background.assetPath,
+      file: background.filePath == null ? null : File(background.filePath!),
+      veil: appearance.veil,
+      imageBlur: appearance.imageBlur,
       appBar: AppBar(
-        backgroundColor: Theme.of(context).colorScheme.surface,
+        backgroundColor: Colors.transparent,
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
         title: const VaultBrand(compact: true),
@@ -115,6 +128,14 @@ class _VaultHomeScreenState extends State<VaultHomeScreen>
             ),
             onSelected: _handleMenuAction,
             itemBuilder: (_) => [
+              const PopupMenuItem(
+                value: _VaultMenuAction.appearance,
+                child: _MenuRow(
+                  icon: Icons.palette_outlined,
+                  label: '外观与背景',
+                ),
+              ),
+              const PopupMenuDivider(),
               PopupMenuItem(
                 value: _VaultMenuAction.sync,
                 enabled: !viewModel.busy,
@@ -275,7 +296,7 @@ class _VaultHomeScreenState extends State<VaultHomeScreen>
           ),
         ],
       ),
-      body: Column(
+      child: Column(
         children: [
           if (viewModel.syncProgress case final progress?) ...[
             const LinearProgressIndicator(),
@@ -466,6 +487,7 @@ class _VaultHomeScreenState extends State<VaultHomeScreen>
 }
 
 enum _VaultMenuAction {
+  appearance,
   sync,
   webDav,
   history,
@@ -512,6 +534,11 @@ class _MenuRow extends StatelessWidget {
 Future<void> _handleMenu(BuildContext context, _VaultMenuAction action) async {
   final viewModel = context.read<VaultViewModel>();
   switch (action) {
+    case _VaultMenuAction.appearance:
+      await Navigator.push<void>(
+        context,
+        MaterialPageRoute(builder: (_) => const AppearanceScreen()),
+      );
     case _VaultMenuAction.sync:
       await _sync(context, viewModel);
     case _VaultMenuAction.webDav:

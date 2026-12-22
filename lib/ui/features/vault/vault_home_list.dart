@@ -1,6 +1,6 @@
 part of 'vault_home_screen.dart';
 
-class _VaultList extends StatelessWidget {
+class _VaultList extends StatefulWidget {
   const _VaultList({
     required this.viewModel,
     this.onItemTap,
@@ -12,208 +12,57 @@ class _VaultList extends StatelessWidget {
   final String? selectedItemId;
 
   @override
+  State<_VaultList> createState() => _VaultListState();
+}
+
+class _VaultListState extends State<_VaultList> {
+  final _searchController = TextEditingController();
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final viewModel = widget.viewModel;
     final items = viewModel.items;
-    final filterChips = <Widget>[
-      FilterChip(
-        label: const Text('全部'),
-        selected: viewModel.selectedGroupId == 'all',
-        onSelected: (_) => viewModel.setSelectedGroup('all'),
-      ),
-      FilterChip(
-        label: const Text('TOTP'),
-        selected: viewModel.selectedGroupId == VaultViewModel.totpGroupId,
-        onSelected: (_) =>
-            viewModel.setSelectedGroup(VaultViewModel.totpGroupId),
-      ),
-      ...viewModel.groups.map(
-        (group) => FilterChip(
-          label: Text(group.name),
-          selected: viewModel.selectedGroupId == group.id,
-          onSelected: (_) => viewModel.setSelectedGroup(group.id),
-        ),
-      ),
-      ActionChip(
-        avatar: const Icon(Icons.add, size: 18),
-        label: const Text('新建分组'),
-        onPressed: viewModel.busy
-            ? null
-            : () => _createGroup(context, viewModel),
-      ),
-    ];
     return Column(
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-          child: TextField(
-            key: const Key('vault-search'),
-            onChanged: viewModel.setQuery,
-            textInputAction: TextInputAction.search,
-            decoration: InputDecoration(
-              hintText: '搜索名称、用户名或网站',
-              prefixIcon: const Icon(Icons.search_rounded),
-              filled: true,
-              fillColor: Theme.of(context).colorScheme.surfaceContainerLow,
-              isDense: true,
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 15,
-              ),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
-                borderSide: BorderSide.none,
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
-                borderSide: BorderSide(
-                  color: Theme.of(
-                    context,
-                  ).colorScheme.outlineVariant.withValues(alpha: 0.55),
-                ),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(16),
-                borderSide: BorderSide(
-                  color: Theme.of(context).colorScheme.primary,
-                  width: 1.5,
-                ),
-              ),
-            ),
-          ),
-        ),
-        if (viewModel.selectionMode)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-            child: Row(
-              children: [
-                Text('已选择 ${viewModel.selectedItemIds.length} 项'),
-                const Spacer(),
-                TextButton(
-                  onPressed: viewModel.items.isEmpty
-                      ? null
-                      : viewModel.selectAllItems,
-                  child: const Text('全选'),
-                ),
-                TextButton(
-                  onPressed: viewModel.clearItemSelection,
-                  child: const Text('清除'),
-                ),
-                IconButton(
-                  tooltip: '退出多选',
-                  onPressed: viewModel.exitSelectionMode,
-                  icon: const Icon(Icons.close),
-                ),
-              ],
-            ),
-          ),
-        SizedBox(
-          height: 44,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.only(left: 16, right: 8, bottom: 8),
-            itemCount: filterChips.length,
-            separatorBuilder: (_, _) => const SizedBox(width: 8),
-            itemBuilder: (_, index) => filterChips[index],
-          ),
-        ),
+        _SearchBar(controller: _searchController, viewModel: viewModel),
+        _GroupChips(viewModel: viewModel),
+        if (viewModel.selectionMode) _SelectionBar(viewModel: viewModel),
         Expanded(
           child: items.isEmpty
-              ? _EmptyVault(hasQuery: viewModel.query.isNotEmpty)
+              ? _EmptyVault(
+                  hasQuery: viewModel.query.isNotEmpty,
+                  onCreate: viewModel.busy
+                      ? null
+                      : () => _openEditor(context, viewModel),
+                )
               : ListView.builder(
+                  padding: const EdgeInsets.fromLTRB(
+                    Pine.s16,
+                    Pine.s4,
+                    Pine.s16,
+                    110,
+                  ),
                   itemCount: items.length,
                   itemBuilder: (context, index) {
                     final item = items[index];
-                    final details = <String>[
-                      item.username.isEmpty ? '未设置用户名' : item.username,
-                      if (viewModel.showWebsites && item.urls.isNotEmpty)
-                        item.urls.first,
-                      if (viewModel.showPasswords)
-                        item.password.isEmpty ? '未设置密码' : item.password,
-                    ].join(' · ');
-                    return Card(
-                      margin: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 4,
-                      ),
-                      elevation: 0,
-                      color: item.id == selectedItemId
-                          ? Theme.of(context).colorScheme.secondaryContainer
-                          : Theme.of(context).colorScheme.surfaceContainerLow,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: viewModel.selectionMode
-                            ? () => viewModel.toggleItemSelection(item.id)
-                            : onItemTap == null
-                            ? () => _openViewer(context, viewModel, item)
-                            : () => onItemTap!(item),
-                        onLongPress: viewModel.selectionMode
-                            ? null
-                            : () => _showItemActions(context, item),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 12,
-                          ),
-                          child: Row(
-                            children: [
-                              if (viewModel.selectionMode)
-                                Padding(
-                                  padding: const EdgeInsets.only(right: 2),
-                                  child: Checkbox(
-                                    value: viewModel.selectedItemIds.contains(
-                                      item.id,
-                                    ),
-                                    visualDensity: VisualDensity.compact,
-                                    materialTapTargetSize:
-                                        MaterialTapTargetSize.shrinkWrap,
-                                    onChanged: (_) =>
-                                        viewModel.toggleItemSelection(item.id),
-                                  ),
-                                )
-                              else
-                                CircleAvatar(
-                                  child: Text(
-                                    item.title.isEmpty
-                                        ? '?'
-                                        : item.title[0].toUpperCase(),
-                                  ),
-                                ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      item.title,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                    const SizedBox(height: 3),
-                                    Text(
-                                      details,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
-                                    if (viewModel.shouldShowTotp &&
-                                        item.totp != null) ...[
-                                      const SizedBox(height: 7),
-                                      _HomeTotpLine(config: item.totp!),
-                                    ],
-                                  ],
-                                ),
-                              ),
-                              if (item.favorite)
-                                const Padding(
-                                  padding: EdgeInsets.only(left: 8),
-                                  child: Icon(Icons.star, color: Colors.amber),
-                                ),
-                            ],
-                          ),
-                        ),
-                      ),
+                    return _VaultRow(
+                      item: item,
+                      viewModel: viewModel,
+                      selected: item.id == widget.selectedItemId,
+                      onTap: viewModel.selectionMode
+                          ? () => viewModel.toggleItemSelection(item.id)
+                          : widget.onItemTap == null
+                          ? () => _openViewer(context, viewModel, item)
+                          : () => widget.onItemTap!(item),
+                      onLongPress: viewModel.selectionMode
+                          ? null
+                          : () => _showItemActions(context, item),
                     );
                   },
                 ),
@@ -221,6 +70,343 @@ class _VaultList extends StatelessWidget {
         if (viewModel.selectionMode && viewModel.selectedItemIds.isNotEmpty)
           _BatchActionBar(viewModel: viewModel),
       ],
+    );
+  }
+}
+
+class _SearchBar extends StatelessWidget {
+  const _SearchBar({required this.controller, required this.viewModel});
+
+  final TextEditingController controller;
+  final VaultViewModel viewModel;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(Pine.s16, Pine.s6, Pine.s16, Pine.s8),
+      child: Container(
+        height: 58,
+        decoration: BoxDecoration(
+          color: Pine.glassStrong,
+          borderRadius: BorderRadius.circular(29),
+          border: Border.all(color: Pine.glassLine),
+        ),
+        padding: const EdgeInsets.only(left: Pine.s16, right: Pine.s8),
+        child: ValueListenableBuilder<TextEditingValue>(
+          valueListenable: controller,
+          builder: (context, value, _) {
+            return Row(
+              children: [
+                Icon(
+                  Icons.search_rounded,
+                  color: Pine.darkMuted,
+                  size: 22,
+                ),
+                const SizedBox(width: Pine.s10),
+                Expanded(
+                  child: TextField(
+                    key: const Key('vault-search'),
+                    controller: controller,
+                    onChanged: viewModel.setQuery,
+                    textInputAction: TextInputAction.search,
+                    cursorColor: Theme.of(context).colorScheme.primary,
+                    style: const TextStyle(
+                      fontSize: 15.5,
+                      fontWeight: FontWeight.w600,
+                      color: Pine.darkInk,
+                    ),
+                    decoration: const InputDecoration(
+                      hintText: '搜索名称、用户名或网站',
+                      filled: false,
+                      border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      isDense: true,
+                      contentPadding: EdgeInsets.zero,
+                    ),
+                  ),
+                ),
+                if (value.text.isNotEmpty)
+                  IconButton(
+                    tooltip: '清空搜索',
+                    onPressed: () {
+                      controller.clear();
+                      viewModel.setQuery('');
+                    },
+                    icon: const Icon(Icons.close_rounded, size: 20),
+                    color: Pine.darkMuted,
+                  ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _GroupChips extends StatelessWidget {
+  const _GroupChips({required this.viewModel});
+
+  final VaultViewModel viewModel;
+
+  @override
+  Widget build(BuildContext context) {
+    final chips = <Widget>[
+      _chip(context, '全部', 'all', viewModel.items.length),
+      _chip(
+        context,
+        '动态码',
+        VaultViewModel.totpGroupId,
+        viewModel.items.where((item) => item.totp != null).length,
+      ),
+      for (final group in viewModel.groups)
+        _chip(
+          context,
+          group.name,
+          group.id,
+          viewModel.items.where((item) => item.groupId == group.id).length,
+        ),
+      ActionChip(
+        avatar: const Icon(Icons.add, size: 16, color: Pine.darkMuted),
+        label: const Text('新建分组'),
+        onPressed: viewModel.busy
+            ? null
+            : () => _createGroup(context, viewModel),
+      ),
+    ];
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(Pine.s16, Pine.s4, Pine.s16, Pine.s10),
+      child: Wrap(
+        alignment: WrapAlignment.center,
+        spacing: Pine.s8,
+        runSpacing: Pine.s8,
+        children: chips,
+      ),
+    );
+  }
+
+  Widget _chip(BuildContext context, String label, String groupId, int count) {
+    final selected = viewModel.selectedGroupId == groupId;
+    final primary = Theme.of(context).colorScheme.primary;
+    return ChoiceChip(
+      label: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(label),
+          const SizedBox(width: 6),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
+            decoration: BoxDecoration(
+              color: selected
+                  ? Theme.of(context).colorScheme.onPrimary.withValues(alpha: 0.22)
+                  : primary.withValues(alpha: 0.22),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Text(
+              '$count',
+              style: TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w800,
+                color: selected
+                    ? Theme.of(context).colorScheme.onPrimary
+                    : primary,
+              ),
+            ),
+          ),
+        ],
+      ),
+      selected: selected,
+      onSelected: (_) => viewModel.setSelectedGroup(groupId),
+    );
+  }
+}
+
+class _SelectionBar extends StatelessWidget {
+  const _SelectionBar({required this.viewModel});
+
+  final VaultViewModel viewModel;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(Pine.s16, 0, Pine.s8, Pine.s4),
+      child: Row(
+        children: [
+          Text(
+            '已选择 ${viewModel.selectedItemIds.length} 项',
+            style: Theme.of(context).textTheme.labelLarge,
+          ),
+          const Spacer(),
+          TextButton(
+            onPressed: viewModel.items.isEmpty ? null : viewModel.selectAllItems,
+            child: const Text('全选'),
+          ),
+          TextButton(
+            onPressed: viewModel.clearItemSelection,
+            child: const Text('清除'),
+          ),
+          IconButton(
+            tooltip: '退出多选',
+            onPressed: viewModel.exitSelectionMode,
+            icon: const Icon(Icons.close_rounded),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _VaultRow extends StatelessWidget {
+  const _VaultRow({
+    required this.item,
+    required this.viewModel,
+    required this.selected,
+    required this.onTap,
+    required this.onLongPress,
+  });
+
+  final VaultItem item;
+  final VaultViewModel viewModel;
+  final bool selected;
+  final VoidCallback onTap;
+  final VoidCallback? onLongPress;
+
+  Future<void> _copyPassword(BuildContext context) async {
+    final password = item.password;
+    if (password.isEmpty) {
+      showAppMessage(context, '这条还没填密码');
+      return;
+    }
+    await Clipboard.setData(ClipboardData(text: password));
+    if (context.mounted) {
+      showAppMessage(context, '密码已复制');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final primary = theme.colorScheme.primary;
+    final title = item.title.isEmpty ? '未命名' : item.title;
+    final account = item.username.isEmpty ? '未设置账号' : item.username;
+    final passwordText = viewModel.showPasswords
+        ? (item.password.isEmpty ? '未设置密码' : item.password)
+        : '••••••••';
+
+    return PineGlassCard(
+      margin: const EdgeInsets.only(bottom: Pine.s12),
+      highlighted: selected,
+      onTap: onTap,
+      onLongPress: onLongPress,
+      padding: const EdgeInsets.fromLTRB(Pine.s14, Pine.s14, Pine.s12, Pine.s14),
+      child: Row(
+        children: [
+          if (viewModel.selectionMode)
+            Padding(
+              padding: const EdgeInsets.only(right: Pine.s6),
+              child: Checkbox(
+                value: viewModel.selectedItemIds.contains(item.id),
+                visualDensity: VisualDensity.compact,
+                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                onChanged: (_) => viewModel.toggleItemSelection(item.id),
+              ),
+            )
+          else
+            PineBrandIcon(
+              title: item.title,
+              urls: item.urls,
+              username: item.username,
+              size: 52,
+              iconSize: 28,
+            ),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Pine.s8),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.titleLarge?.copyWith(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w800,
+                            color: Pine.darkInk,
+                            shadows: pineTextShadow,
+                          ),
+                        ),
+                      ),
+                      if (item.favorite)
+                        const Padding(
+                          padding: EdgeInsets.only(left: 4),
+                          child: Icon(
+                            Icons.star_rounded,
+                            size: 16,
+                            color: Color(0xFFF6C453),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    '账号 $account',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w600,
+                      color: Pine.darkMuted,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    '密码 $passwordText',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: viewModel.showPasswords ? 0.6 : 2.2,
+                      color: primary,
+                    ),
+                  ),
+                  if (viewModel.shouldShowTotp && item.totp != null) ...[
+                    const SizedBox(height: Pine.s6),
+                    _HomeTotpLine(config: item.totp!),
+                  ],
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: Pine.s8),
+          Material(
+            color: selected ? primary : Pine.glassStrong,
+            shape: const CircleBorder(),
+            child: InkWell(
+              customBorder: const CircleBorder(),
+              onTap: () => _copyPassword(context),
+              child: SizedBox(
+                width: 38,
+                height: 38,
+                child: Icon(
+                  Icons.copy_rounded,
+                  size: 18,
+                  color: selected ? theme.colorScheme.onPrimary : Pine.darkInk,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -260,50 +446,77 @@ class _HomeTotpLineState extends State<_HomeTotpLine> {
     final remaining = _totpService.remainingSeconds(widget.config, time: _now);
     final split = code.length ~/ 2;
     final displayCode = '${code.substring(0, split)} ${code.substring(split)}';
-    return Container(
-      padding: const EdgeInsets.fromLTRB(8, 5, 4, 5),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.primaryContainer.withValues(alpha: 0.42),
-        borderRadius: BorderRadius.circular(10),
-      ),
+    final expiring = remaining <= 5;
+    return GestureDetector(
+      onTap: () async {
+        await Clipboard.setData(ClipboardData(text: code));
+        if (context.mounted) showAppMessage(context, '动态验证码已复制');
+      },
       child: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            Icons.timer_outlined,
-            size: 16,
-            color: theme.colorScheme.primary,
-          ),
-          const SizedBox(width: 6),
           Text(
             displayCode,
             style: theme.textTheme.titleSmall?.copyWith(
+              fontSize: 14,
               fontWeight: FontWeight.w700,
-              letterSpacing: 1.2,
+              letterSpacing: 1.6,
+              color: expiring ? theme.colorScheme.error : theme.colorScheme.primary,
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: LinearProgressIndicator(
-              value: remaining / widget.config.period,
-              minHeight: 3,
+          const SizedBox(width: Pine.s8),
+          SizedBox(
+            width: 44,
+            child: ClipRRect(
               borderRadius: BorderRadius.circular(3),
+              child: LinearProgressIndicator(
+                value: remaining / widget.config.period,
+                minHeight: 3,
+                backgroundColor: Pine.hairline(context),
+                color: expiring ? theme.colorScheme.error : theme.colorScheme.primary,
+              ),
             ),
           ),
-          const SizedBox(width: 7),
-          Text('$remaining 秒', style: theme.textTheme.labelSmall),
-          IconButton(
-            tooltip: '复制动态验证码',
-            visualDensity: VisualDensity.compact,
-            padding: EdgeInsets.zero,
-            constraints: const BoxConstraints(minWidth: 30, minHeight: 28),
-            onPressed: () async {
-              await Clipboard.setData(ClipboardData(text: code));
-              if (context.mounted) showAppMessage(context, '动态验证码已复制');
-            },
-            icon: const Icon(Icons.copy_outlined, size: 16),
+          const SizedBox(width: 6),
+          Text(
+            '$remaining秒',
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: Pine.muted(context),
+            ),
           ),
         ],
       ),
+    );
+  }
+}
+
+class _EmptyVault extends StatelessWidget {
+  const _EmptyVault({required this.hasQuery, this.onCreate});
+
+  final bool hasQuery;
+  final VoidCallback? onCreate;
+
+  @override
+  Widget build(BuildContext context) {
+    if (hasQuery) {
+      return const PineEmpty(
+        icon: Icons.search_off_rounded,
+        title: '没有匹配的条目',
+        hint: '换个关键词，或清空搜索查看全部',
+      );
+    }
+    return PineEmpty(
+      icon: Icons.key_rounded,
+      title: '密码库还是空的',
+      hint: '新建第一条密码，或从 KDBX 导入现有密码库',
+      action: onCreate == null
+          ? null
+          : FilledButton.icon(
+              onPressed: onCreate,
+              icon: const Icon(Icons.add),
+              label: const Text('新建密码'),
+            ),
     );
   }
 }
@@ -319,12 +532,10 @@ class _BatchActionBar extends StatelessWidget {
     return SafeArea(
       top: false,
       child: Container(
-        padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+        padding: const EdgeInsets.fromLTRB(Pine.s12, Pine.s8, Pine.s12, Pine.s10),
         decoration: BoxDecoration(
-          color: theme.colorScheme.surface,
-          border: Border(
-            top: BorderSide(color: theme.colorScheme.outlineVariant),
-          ),
+          color: Pine.surface(context),
+          border: Border(top: BorderSide(color: Pine.hairline(context))),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,

@@ -1,0 +1,304 @@
+import 'package:flutter/material.dart';
+
+/// 松匣的视觉令牌：一处定义，全站引用，避免颜色和间距散落在各页面。
+///
+/// 界面为「暗色 + 图片背景 + 磨砂玻璃卡」风格：
+/// 主色只用于 Logo、主按钮、计数胶囊、密码圆点、开关打开态等强调位置，
+/// 正文与边框走半透明白灰，避免满屏发亮。
+abstract final class Pine {
+  /// 默认主色：荧光绿。
+  static const seed = Color(0xFF57F2A6);
+
+  /// 备选主色（樱花粉），设置页里可切换。
+  static const sakura = Color(0xFFF07FA8);
+
+  /// 强调色，用于动态验证码、进度等需要提亮的位置。
+  static const accent = Color(0xFF57F2A6);
+
+  /// 图片加载前的兜底底色。
+  static const canvasDark = Color(0xFF07110C);
+
+  // 深色（当前主用）
+  static const darkCanvas = Color(0xFF07110C);
+  static const darkSurface = Color(0xFF10201A);
+  static const darkInk = Color(0xFFF4FFF9);
+  static const darkMuted = Color(0xFFC9E2D4);
+  static const darkHairline = Color(0x33FFFFFF);
+
+  // 浅色（保留给系统亮色模式）
+  static const lightCanvas = Color(0xFFF5F7F5);
+  static const lightSurface = Color(0xFFFFFFFF);
+  static const lightInk = Color(0xFF14181A);
+  static const lightMuted = Color(0xFF6C7674);
+  static const lightHairline = Color(0x14202B27);
+
+  /// 玻璃卡底色（叠在图片背景上）。
+  static const glass = Color(0x1DFFFFFF); // 11.5%
+  static const glassStrong = Color(0x24FFFFFF); // 14%
+  static const glassLine = Color(0x33FFFFFF); // 20%
+
+  // 圆角
+  static const rSm = 12.0;
+  static const rMd = 16.0;
+  static const rLg = 22.0;
+  static const rCard = 24.0;
+
+  // 间距
+  static const s2 = 2.0;
+  static const s4 = 4.0;
+  static const s6 = 6.0;
+  static const s8 = 8.0;
+  static const s10 = 10.0;
+  static const s12 = 12.0;
+  static const s14 = 14.0;
+  static const s16 = 16.0;
+  static const s18 = 18.0;
+  static const s20 = 20.0;
+  static const s24 = 24.0;
+  static const s32 = 32.0;
+
+  static bool isDark(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark;
+
+  static Color canvas(BuildContext context) =>
+      isDark(context) ? darkCanvas : lightCanvas;
+
+  static Color surface(BuildContext context) =>
+      isDark(context) ? darkSurface : lightSurface;
+
+  static Color ink(BuildContext context) =>
+      isDark(context) ? darkInk : lightInk;
+
+  static Color muted(BuildContext context) =>
+      isDark(context) ? darkMuted : lightMuted;
+
+  static Color hairline(BuildContext context) =>
+      isDark(context) ? darkHairline : lightHairline;
+
+  static Color brand(BuildContext context) =>
+      Theme.of(context).colorScheme.primary;
+}
+
+/// 从主色推导整套暗色主题。
+ThemeData buildPineTheme({
+  Color primary = Pine.seed,
+  Brightness brightness = Brightness.dark,
+  String? fontFamily,
+}) {
+  final dark = brightness == Brightness.dark;
+  final base = ColorScheme.fromSeed(seedColor: primary, brightness: brightness);
+  final onPrimary = dark
+      ? Color.alphaBlend(Colors.black.withValues(alpha: 0.72), primary)
+      : Colors.white;
+  final scheme = base.copyWith(
+    primary: primary,
+    onPrimary: onPrimary,
+    surface: dark ? Pine.darkSurface : Pine.lightSurface,
+    onSurface: dark ? Pine.darkInk : Pine.lightInk,
+    onSurfaceVariant: dark ? Pine.darkMuted : Pine.lightMuted,
+    surfaceContainerLow: dark
+        ? const Color(0xFF0C1813)
+        : const Color(0xFFF0F3F0),
+    surfaceContainer: dark ? const Color(0xFF10201A) : Colors.white,
+    surfaceContainerHigh: dark
+        ? const Color(0xFF172A22)
+        : const Color(0xFFE7EBE8),
+    outlineVariant: dark ? Pine.darkHairline : Pine.lightHairline,
+    secondaryContainer: dark
+        ? Color.alphaBlend(primary.withValues(alpha: 0.30), Pine.darkSurface)
+        : base.secondaryContainer,
+    onSecondaryContainer: dark ? Pine.darkInk : base.onSecondaryContainer,
+  );
+
+  final baseText = ThemeData(brightness: brightness).textTheme;
+
+  return ThemeData(
+    brightness: brightness,
+    colorScheme: scheme,
+    useMaterial3: true,
+    fontFamily: fontFamily,
+    scaffoldBackgroundColor: dark ? Pine.darkCanvas : Pine.lightCanvas,
+    splashFactory: InkSparkle.splashFactory,
+    textTheme: baseText.copyWith(
+      headlineMedium: baseText.headlineMedium?.copyWith(
+        fontWeight: FontWeight.w800,
+        letterSpacing: -0.4,
+      ),
+      titleLarge: baseText.titleLarge?.copyWith(
+        fontWeight: FontWeight.w700,
+        letterSpacing: -0.2,
+      ),
+      titleMedium: baseText.titleMedium?.copyWith(
+        fontWeight: FontWeight.w700,
+      ),
+      titleSmall: baseText.titleSmall?.copyWith(fontWeight: FontWeight.w600),
+      bodyLarge: baseText.bodyLarge?.copyWith(fontSize: 16, height: 1.45),
+      bodyMedium: baseText.bodyMedium?.copyWith(fontSize: 15, height: 1.45),
+      bodySmall: baseText.bodySmall?.copyWith(fontSize: 13.5),
+      labelLarge: baseText.labelLarge?.copyWith(
+        fontWeight: FontWeight.w700,
+        fontSize: 15.5,
+      ),
+    ),
+    appBarTheme: AppBarTheme(
+      backgroundColor: Colors.transparent,
+      surfaceTintColor: Colors.transparent,
+      scrolledUnderElevation: 0,
+      elevation: 0,
+      centerTitle: false,
+      iconTheme: IconThemeData(
+        color: dark ? Pine.darkInk : Pine.lightInk,
+        size: 24,
+      ),
+      titleTextStyle: baseText.titleLarge?.copyWith(
+        fontWeight: FontWeight.w800,
+        fontSize: 21,
+        color: dark ? Pine.darkInk : Pine.lightInk,
+      ),
+    ),
+    dividerTheme: DividerThemeData(
+      color: dark ? Pine.darkHairline : Pine.lightHairline,
+      thickness: 1,
+      space: 1,
+    ),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: dark ? Pine.glassStrong : Colors.white,
+      isDense: true,
+      contentPadding: const EdgeInsets.symmetric(
+        horizontal: Pine.s16,
+        vertical: Pine.s16,
+      ),
+      hintStyle: TextStyle(
+        color: dark ? Pine.darkMuted.withValues(alpha: 0.85) : Pine.lightMuted,
+        fontSize: 15,
+      ),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(Pine.rMd),
+        borderSide: BorderSide.none,
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(Pine.rMd),
+        borderSide: BorderSide(
+          color: dark ? Pine.glassLine : Pine.lightHairline,
+        ),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(Pine.rMd),
+        borderSide: BorderSide(color: scheme.primary, width: 1.6),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(Pine.rMd),
+        borderSide: BorderSide(color: scheme.error, width: 1.2),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(Pine.rMd),
+        borderSide: BorderSide(color: scheme.error, width: 1.6),
+      ),
+    ),
+    filledButtonTheme: FilledButtonThemeData(
+      style: FilledButton.styleFrom(
+        minimumSize: const Size(0, 56),
+        padding: const EdgeInsets.symmetric(horizontal: Pine.s20),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(Pine.rLg),
+        ),
+        textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+      ),
+    ),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(0, 54),
+        foregroundColor: dark ? Pine.darkInk : Pine.lightInk,
+        backgroundColor: dark ? Pine.glass : null,
+        side: BorderSide(
+          color: dark ? Pine.glassLine : Pine.lightHairline,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(Pine.rLg),
+        ),
+        textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+      ),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(
+        foregroundColor: scheme.primary,
+        textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+      ),
+    ),
+    chipTheme: ChipThemeData(
+      backgroundColor: dark ? Pine.glass : Colors.white,
+      selectedColor: scheme.primary,
+      side: BorderSide(
+        color: dark ? Pine.glassLine : Pine.lightHairline,
+      ),
+      shape: const StadiumBorder(),
+      labelStyle: TextStyle(
+        fontSize: 14.5,
+        fontWeight: FontWeight.w700,
+        color: dark ? Pine.darkInk : Pine.lightInk,
+      ),
+      secondaryLabelStyle: TextStyle(
+        fontSize: 14.5,
+        fontWeight: FontWeight.w800,
+        color: onPrimary,
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: Pine.s14, vertical: 8),
+      showCheckmark: false,
+    ),
+    floatingActionButtonTheme: FloatingActionButtonThemeData(
+      backgroundColor: scheme.primary,
+      foregroundColor: onPrimary,
+      elevation: 0,
+      highlightElevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(Pine.rLg),
+      ),
+    ),
+    progressIndicatorTheme: ProgressIndicatorThemeData(
+      color: scheme.primary,
+      linearMinHeight: 2,
+    ),
+    listTileTheme: ListTileThemeData(
+      iconColor: dark ? Pine.darkMuted : Pine.lightMuted,
+      textColor: dark ? Pine.darkInk : Pine.lightInk,
+    ),
+    dialogTheme: DialogThemeData(
+      backgroundColor: dark ? const Color(0xFF10201A) : Colors.white,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(Pine.rLg),
+      ),
+    ),
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: dark ? const Color(0xFF10201A) : Colors.white,
+      surfaceTintColor: Colors.transparent,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(Pine.rLg)),
+      ),
+    ),
+    snackBarTheme: SnackBarThemeData(
+      backgroundColor: dark ? const Color(0xFF172A22) : null,
+      contentTextStyle: TextStyle(
+        color: dark ? Pine.darkInk : null,
+        fontSize: 14.5,
+      ),
+      behavior: SnackBarBehavior.floating,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(Pine.rMd),
+      ),
+    ),
+    switchTheme: SwitchThemeData(
+      thumbColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected)
+            ? onPrimary
+            : Colors.white,
+      ),
+      trackColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected)
+            ? primary
+            : (dark ? Colors.white24 : Colors.black12),
+      ),
+    ),
+  );
+}
