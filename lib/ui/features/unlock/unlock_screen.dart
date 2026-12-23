@@ -110,18 +110,18 @@ class _UnlockScreenState extends State<UnlockScreen> {
                       fontSize: 18,
                       fontWeight: FontWeight.w800,
                       letterSpacing: 3,
-                      color: Pine.darkInk,
+                      color: Pine.ink(context),
                       shadows: pineTextShadow,
                     ),
                   ),
                   const SizedBox(height: Pine.s8),
-                  const Text(
+                  Text(
                     '输入主密码解锁密码库',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 16.5,
                       fontWeight: FontWeight.w600,
-                      color: Pine.darkMuted,
+                      color: Pine.muted(context),
                     ),
                   ),
                   const SizedBox(height: Pine.s32),

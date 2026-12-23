@@ -187,10 +187,21 @@ class PineEmpty extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(Pine.s32),
-        child: Column(
+        padding: const EdgeInsets.all(Pine.s24),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(Pine.s24, Pine.s24, Pine.s24, Pine.s24),
+          decoration: BoxDecoration(
+            // 直接压在背景图上的文字给一块半透明底衬，避免白字糊在亮背景里
+            color: dark ? const Color(0x73000000) : const Color(0x8CFFFFFF),
+            borderRadius: BorderRadius.circular(Pine.rLg),
+            border: Border.all(
+              color: dark ? const Color(0x33FFFFFF) : const Color(0x24000000),
+            ),
+          ),
+          child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
@@ -203,22 +214,32 @@ class PineEmpty extends StatelessWidget {
               child: Icon(icon, color: Pine.muted(context)),
             ),
             const SizedBox(height: Pine.s16),
-            Text(title, style: Theme.of(context).textTheme.titleMedium),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                fontSize: 23,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
             if (hint case final text?) ...[
               const SizedBox(height: Pine.s8),
               Text(
                 text,
                 textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                  fontSize: 16.5,
+                  height: 1.5,
                   color: Pine.muted(context),
                 ),
               ),
             ],
             if (action != null) ...[
-              const SizedBox(height: Pine.s16),
+              const SizedBox(height: Pine.s20),
               action!,
             ],
           ],
+          ),
         ),
       ),
     );

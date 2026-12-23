@@ -99,7 +99,7 @@ class _SearchBar extends StatelessWidget {
               children: [
                 Icon(
                   Icons.search_rounded,
-                  color: Pine.darkMuted,
+                  color: Pine.muted(context),
                   size: 22,
                 ),
                 const SizedBox(width: Pine.s10),
@@ -110,10 +110,10 @@ class _SearchBar extends StatelessWidget {
                     onChanged: viewModel.setQuery,
                     textInputAction: TextInputAction.search,
                     cursorColor: Theme.of(context).colorScheme.primary,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 15.5,
                       fontWeight: FontWeight.w600,
-                      color: Pine.darkInk,
+                      color: Pine.ink(context),
                     ),
                     decoration: const InputDecoration(
                       hintText: '搜索名称、用户名或网站',
@@ -134,7 +134,7 @@ class _SearchBar extends StatelessWidget {
                       viewModel.setQuery('');
                     },
                     icon: const Icon(Icons.close_rounded, size: 20),
-                    color: Pine.darkMuted,
+                    color: Pine.muted(context),
                   ),
               ],
             );
@@ -168,7 +168,7 @@ class _GroupChips extends StatelessWidget {
           viewModel.items.where((item) => item.groupId == group.id).length,
         ),
       ActionChip(
-        avatar: const Icon(Icons.add, size: 16, color: Pine.darkMuted),
+        avatar: Icon(Icons.add, size: 16, color: Pine.muted(context)),
         label: const Text('新建分组'),
         onPressed: viewModel.busy
             ? null
@@ -338,7 +338,7 @@ class _VaultRow extends StatelessWidget {
                           style: theme.textTheme.titleLarge?.copyWith(
                             fontSize: 18,
                             fontWeight: FontWeight.w800,
-                            color: Pine.darkInk,
+                            color: Pine.ink(context),
                             shadows: pineTextShadow,
                           ),
                         ),
@@ -363,7 +363,7 @@ class _VaultRow extends StatelessWidget {
                     style: theme.textTheme.bodySmall?.copyWith(
                       fontSize: 15.5,
                       fontWeight: FontWeight.w600,
-                      color: Pine.darkMuted,
+                      color: Pine.muted(context),
                     ),
                   ),
                   const SizedBox(height: 3),
@@ -400,7 +400,7 @@ class _VaultRow extends StatelessWidget {
                 child: Icon(
                   Icons.copy_rounded,
                   size: 18,
-                  color: selected ? theme.colorScheme.onPrimary : Pine.darkInk,
+                  color: selected ? theme.colorScheme.onPrimary : Pine.ink(context),
                 ),
               ),
             ),

@@ -87,14 +87,21 @@ ThemeData buildPineTheme({
 }) {
   final dark = brightness == Brightness.dark;
   // 文字自带描边阴影：不管背景多亮多花，字都立得住，不用靠压暗背景
+  // 硬描边（四方向 0 模糊）+ 一层柔和投影：字锐利不发虚，亮背景上也立得住
   final List<Shadow> _inkShadow = dark
       ? const [
-          Shadow(color: Color(0xCC000000), blurRadius: 6, offset: Offset(0, 1)),
-          Shadow(color: Color(0x99000000), blurRadius: 14),
+          Shadow(color: Color(0xE6000000), blurRadius: 0, offset: Offset(0, 1.2)),
+          Shadow(color: Color(0xE6000000), blurRadius: 0, offset: Offset(0, -1.2)),
+          Shadow(color: Color(0xE6000000), blurRadius: 0, offset: Offset(1.2, 0)),
+          Shadow(color: Color(0xE6000000), blurRadius: 0, offset: Offset(-1.2, 0)),
+          Shadow(color: Color(0x66000000), blurRadius: 6, offset: Offset(0, 2)),
         ]
       : const [
-          Shadow(color: Color(0xE6FFFFFF), blurRadius: 6, offset: Offset(0, 1)),
-          Shadow(color: Color(0xB3FFFFFF), blurRadius: 14),
+          Shadow(color: Color(0xF2FFFFFF), blurRadius: 0, offset: Offset(0, 1.2)),
+          Shadow(color: Color(0xF2FFFFFF), blurRadius: 0, offset: Offset(0, -1.2)),
+          Shadow(color: Color(0xF2FFFFFF), blurRadius: 0, offset: Offset(1.2, 0)),
+          Shadow(color: Color(0xF2FFFFFF), blurRadius: 0, offset: Offset(-1.2, 0)),
+          Shadow(color: Color(0x55FFFFFF), blurRadius: 6, offset: Offset(0, 2)),
         ];
   final base = ColorScheme.fromSeed(seedColor: primary, brightness: brightness);
   final onPrimary = dark
@@ -343,8 +350,8 @@ ThemeData buildPineTheme({
     ),
     dialogTheme: DialogThemeData(
       backgroundColor: dark
-          ? const Color(0xD912221B)
-          : const Color(0xE6FFFFFF),
+          ? const Color(0xB312221B)
+          : const Color(0xC4FFFFFF),
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
@@ -366,7 +373,7 @@ ThemeData buildPineTheme({
       ),
     ),
     bottomSheetTheme: BottomSheetThemeData(
-      backgroundColor: dark ? const Color(0xD912221B) : const Color(0xEAFFFFFF),
+      backgroundColor: dark ? const Color(0xB312221B) : const Color(0xC4FFFFFF),
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       showDragHandle: true,
@@ -377,7 +384,7 @@ ThemeData buildPineTheme({
       ),
     ),
     popupMenuTheme: PopupMenuThemeData(
-      color: dark ? const Color(0xE012221B) : const Color(0xEAFFFFFF),
+      color: dark ? const Color(0xA3101F19) : const Color(0xB8FFFFFF),
       surfaceTintColor: Colors.transparent,
       elevation: 8,
       shape: RoundedRectangleBorder(

@@ -100,7 +100,7 @@ class PineBrandIcon extends StatelessWidget {
                 style: TextStyle(
                   fontSize: size * 0.42,
                   fontWeight: FontWeight.w800,
-                  color: Pine.darkInk,
+                  color: Pine.ink(context),
                 ),
               )
             : Image.asset(

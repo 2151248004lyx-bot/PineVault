@@ -271,7 +271,7 @@ class PineGlassButton extends StatelessWidget {
           child: Center(
             child: IconTheme(
               data: IconThemeData(
-                color: filled ? onPrimary : Pine.darkInk,
+                color: filled ? onPrimary : Pine.ink(context),
                 size: size * 0.5,
               ),
               child: child,
