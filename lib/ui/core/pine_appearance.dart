@@ -25,6 +25,15 @@ enum PineBgPreset {
 }
 
 /// 可以单独指定背景的页面。
+/// 文字明暗：自动按背景亮度、强制深色字、强制白色字。
+enum PineInkMode { auto, dark, light }
+
+/// 首页搜索框：常驻顶部，或收起来（点右上角放大镜/下拉才出现）。
+enum PineSearchMode { inline, hidden }
+
+/// 分组标签样式：圆胶囊，或只有文字没有底。
+enum PineChipStyle { pill, label }
+
 enum PinePageSlot {
   home('首页'),
   unlock('解锁页'),
@@ -65,6 +74,14 @@ class PineAppearance extends ChangeNotifier {
   double _veil = 0.34;
   double _imageBlur = 0;
   bool _lightSurface = false;
+  // 用户自己调的外观参数
+  PineInkMode _inkMode = PineInkMode.auto;
+  double _surfaceOpacity = 0.34;
+  double _textScale = 1.0;
+  double _textOutline = 0;
+  PineSearchMode _searchMode = PineSearchMode.hidden;
+  PineChipStyle _chipStyle = PineChipStyle.label;
+  bool _showGroups = false;
   bool _loaded = false;
 
   Color get primary => _primary;
@@ -72,6 +89,27 @@ class PineAppearance extends ChangeNotifier {
   bool get perPageEnabled => _perPageEnabled;
   double get veil => _veil;
   double get imageBlur => _imageBlur;
+
+  /// 文字明暗
+  PineInkMode get inkMode => _inkMode;
+
+  /// 卡片/搜索框/胶囊这些块的不透明度（0 全透，1 全实）
+  double get surfaceOpacity => _surfaceOpacity;
+
+  /// 全局字号缩放
+  double get textScale => _textScale;
+
+  /// 文字描边强度（0 = 关）
+  double get textOutline => _textOutline;
+
+  /// 首页搜索框呈现方式
+  PineSearchMode get searchMode => _searchMode;
+
+  /// 分组标签样式
+  PineChipStyle get chipStyle => _chipStyle;
+
+  /// 首页是否显示分组标签
+  bool get showGroups => _showGroups;
 
   /// 浅底模式：背景偏亮时用深色字，避免白字看不见
   bool get lightSurface => _lightSurface;
@@ -179,6 +217,67 @@ class PineAppearance extends ChangeNotifier {
     _persist();
   }
 
+  void setInkMode(PineInkMode value) {
+    if (_inkMode == value) return;
+    _inkMode = value;
+    notifyListeners();
+    _persist();
+  }
+
+  void setSurfaceOpacity(double value) {
+    _surfaceOpacity = value.clamp(0.0, 1.0);
+    notifyListeners();
+    _persist();
+  }
+
+  void setTextScale(double value) {
+    _textScale = value.clamp(0.8, 1.5);
+    notifyListeners();
+    _persist();
+  }
+
+  void setTextOutline(double value) {
+    _textOutline = value.clamp(0.0, 1.0);
+    notifyListeners();
+    _persist();
+  }
+
+  void setSearchMode(PineSearchMode value) {
+    if (_searchMode == value) return;
+    _searchMode = value;
+    notifyListeners();
+    _persist();
+  }
+
+  void setChipStyle(PineChipStyle value) {
+    if (_chipStyle == value) return;
+    _chipStyle = value;
+    notifyListeners();
+    _persist();
+  }
+
+  void setShowGroups(bool value) {
+    if (_showGroups == value) return;
+    _showGroups = value;
+    notifyListeners();
+    _persist();
+  }
+
+  /// 一键恢复默认观感（背景图和主题色不动）
+  void resetFeel() {
+    _inkMode = PineInkMode.auto;
+    _surfaceOpacity = 0.34;
+    _textScale = 1.0;
+    _textOutline = 0;
+    _searchMode = PineSearchMode.hidden;
+    _chipStyle = PineChipStyle.label;
+    _showGroups = false;
+    _veil = 0.34;
+    _imageBlur = 0;
+    notifyListeners();
+    _persist();
+  }
+
   void setLightSurface(bool value) {
     if (_lightSurface == value) return;
     _lightSurface = value;
@@ -207,6 +306,32 @@ class PineAppearance extends ChangeNotifier {
       _veil = (map['veil'] as num?)?.toDouble() ?? _veil;
       _lightSurface = map['lightSurface'] as bool? ?? _lightSurface;
       _imageBlur = (map['blur'] as num?)?.toDouble() ?? _imageBlur;
+      final ink = map['inkMode'];
+      if (ink is String) {
+        _inkMode = PineInkMode.values.firstWhere(
+          (m) => m.name == ink,
+          orElse: () => PineInkMode.auto,
+        );
+      }
+      _surfaceOpacity =
+          (map['surfaceOpacity'] as num?)?.toDouble() ?? _surfaceOpacity;
+      _textScale = (map['textScale'] as num?)?.toDouble() ?? _textScale;
+      _textOutline = (map['textOutline'] as num?)?.toDouble() ?? _textOutline;
+      final search = map['searchMode'];
+      if (search is String) {
+        _searchMode = PineSearchMode.values.firstWhere(
+          (m) => m.name == search,
+          orElse: () => PineSearchMode.hidden,
+        );
+      }
+      final chip = map['chipStyle'];
+      if (chip is String) {
+        _chipStyle = PineChipStyle.values.firstWhere(
+          (m) => m.name == chip,
+          orElse: () => PineChipStyle.label,
+        );
+      }
+      _showGroups = map['showGroups'] as bool? ?? _showGroups;
       final pages = map['pages'];
       if (pages is Map) {
         pages.forEach((key, value) {
@@ -245,6 +370,13 @@ class PineAppearance extends ChangeNotifier {
       'veil': _veil,
       'lightSurface': _lightSurface,
       'blur': _imageBlur,
+      'inkMode': _inkMode.name,
+      'surfaceOpacity': _surfaceOpacity,
+      'textScale': _textScale,
+      'textOutline': _textOutline,
+      'searchMode': _searchMode.name,
+      'chipStyle': _chipStyle.name,
+      'showGroups': _showGroups,
       'pages': pages,
     };
   }

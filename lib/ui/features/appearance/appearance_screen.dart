@@ -193,6 +193,117 @@ class _AppearanceScreenState extends State<AppearanceScreen> {
             ),
           ),
           const SizedBox(height: Pine.s20),
+          const _SectionLabel('字号与块'),
+          const SizedBox(height: Pine.s10),
+          PineGlassCard(
+            child: Column(
+              children: [
+                _SliderRow(
+                  title: '整体字号',
+                  subtitle: '嫌字小就往右拉，全 App 一起变大',
+                  value: appearance.textScale,
+                  min: 0.8,
+                  max: 1.5,
+                  label: '${(appearance.textScale * 100).round()}%',
+                  onChanged: appearance.setTextScale,
+                ),
+                const Divider(height: 20),
+                _SliderRow(
+                  title: '卡片不透明度',
+                  subtitle: '越小越透，背景就露得越多',
+                  value: appearance.surfaceOpacity,
+                  min: 0,
+                  max: 1,
+                  label: '${(appearance.surfaceOpacity * 100).round()}%',
+                  onChanged: appearance.setSurfaceOpacity,
+                ),
+                const Divider(height: 20),
+                _SliderRow(
+                  title: '文字描边',
+                  subtitle: '0 就是不要黑边，字才干净',
+                  value: appearance.textOutline,
+                  min: 0,
+                  max: 1,
+                  label: appearance.textOutline <= 0.01
+                      ? '关'
+                      : '${(appearance.textOutline * 100).round()}%',
+                  onChanged: appearance.setTextOutline,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: Pine.s20),
+          const _SectionLabel('文字明暗'),
+          const SizedBox(height: Pine.s10),
+          Row(
+            children: [
+              Expanded(
+                child: _ModeChip(
+                  label: '自动',
+                  selected: appearance.inkMode == PineInkMode.auto,
+                  onTap: () => appearance.setInkMode(PineInkMode.auto),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _ModeChip(
+                  label: '深色字',
+                  selected: appearance.inkMode == PineInkMode.light,
+                  onTap: () => appearance.setInkMode(PineInkMode.light),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _ModeChip(
+                  label: '白色字',
+                  selected: appearance.inkMode == PineInkMode.dark,
+                  onTap: () => appearance.setInkMode(PineInkMode.dark),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            '自动 = 按背景图的亮度自己挑，亮背景用深色字，暗背景用白色字',
+            style: TextStyle(
+              fontSize: 15,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: Pine.s20),
+          const _SectionLabel('首页顶部'),
+          const SizedBox(height: Pine.s10),
+          PineGlassCard(
+            child: Column(
+              children: [
+                _SwitchRow(
+                  title: '搜索框常驻',
+                  subtitle: '关掉后收成右上角放大镜，点它或往下拉才出来',
+                  value: appearance.searchMode == PineSearchMode.inline,
+                  onChanged: (v) => appearance.setSearchMode(
+                    v ? PineSearchMode.inline : PineSearchMode.hidden,
+                  ),
+                ),
+                const Divider(height: 1),
+                _SwitchRow(
+                  title: '显示分组标签',
+                  subtitle: '关掉后首页只留密码列表，不挡背景',
+                  value: appearance.showGroups,
+                  onChanged: appearance.setShowGroups,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: Pine.s14),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              onPressed: appearance.resetFeel,
+              icon: const Icon(Icons.restart_alt_rounded, size: 20),
+              label: const Text('恢复默认观感'),
+            ),
+          ),
+          const SizedBox(height: Pine.s8),
           const _SectionLabel('画面效果'),
           const SizedBox(height: Pine.s10),
           PineGlassCard(

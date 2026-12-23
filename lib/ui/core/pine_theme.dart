@@ -35,6 +35,10 @@ abstract final class Pine {
   /// 玻璃卡底色（叠在图片背景上）。
   static const glass = Color(0x59000000); // 深底玻璃 35%，压住背景保证白字清晰
   static const glassStrong = Color(0x66000000); // 40%
+  /// 浅底模式的白色玻璃（深色字压上去仍清楚）
+  static const lightGlass = Color(0x8CFFFFFF);
+  static const lightGlassStrong = Color(0x99FFFFFF);
+  static const lightGlassLine = Color(0x24000000);
   static const glassLine = Color(0x33FFFFFF); // 20%
 
   // 圆角
@@ -84,25 +88,27 @@ ThemeData buildPineTheme({
   Color primary = Pine.seed,
   Brightness brightness = Brightness.dark,
   String? fontFamily,
+  /// 卡片/弹窗这些块的不透明度（0 全透，1 全实）
+  double surfaceOpacity = 0.34,
+  /// 文字描边强度（0 = 不描边，用户默认不要）
+  double textOutline = 0,
 }) {
   final dark = brightness == Brightness.dark;
   // 文字自带描边阴影：不管背景多亮多花，字都立得住，不用靠压暗背景
-  // 硬描边（四方向 0 模糊）+ 一层柔和投影：字锐利不发虚，亮背景上也立得住
-  final List<Shadow> _inkShadow = dark
-      ? const [
-          Shadow(color: Color(0xE6000000), blurRadius: 0, offset: Offset(0, 1.2)),
-          Shadow(color: Color(0xE6000000), blurRadius: 0, offset: Offset(0, -1.2)),
-          Shadow(color: Color(0xE6000000), blurRadius: 0, offset: Offset(1.2, 0)),
-          Shadow(color: Color(0xE6000000), blurRadius: 0, offset: Offset(-1.2, 0)),
-          Shadow(color: Color(0x66000000), blurRadius: 6, offset: Offset(0, 2)),
-        ]
-      : const [
-          Shadow(color: Color(0xF2FFFFFF), blurRadius: 0, offset: Offset(0, 1.2)),
-          Shadow(color: Color(0xF2FFFFFF), blurRadius: 0, offset: Offset(0, -1.2)),
-          Shadow(color: Color(0xF2FFFFFF), blurRadius: 0, offset: Offset(1.2, 0)),
-          Shadow(color: Color(0xF2FFFFFF), blurRadius: 0, offset: Offset(-1.2, 0)),
-          Shadow(color: Color(0x55FFFFFF), blurRadius: 6, offset: Offset(0, 2)),
+  // 文字描边默认关闭；用户把强度调大才叠加柔边，不再糊成黑边
+  final List<Shadow> _inkShadow = textOutline <= 0.01
+      ? const []
+      : [
+          Shadow(
+            color: (dark ? Colors.black : Colors.white)
+                .withValues(alpha: 0.55 * textOutline),
+            blurRadius: 3 + 4 * textOutline,
+            offset: const Offset(0, 1),
+          ),
         ];
+  // 块的实度：用户调得越大越不透
+  final surfaceAlpha = (0.55 + surfaceOpacity.clamp(0.0, 1.0) * 0.45).clamp(0.0, 1.0);
+
   final base = ColorScheme.fromSeed(seedColor: primary, brightness: brightness);
   final onPrimary = dark
       ? Color.alphaBlend(Colors.black.withValues(alpha: 0.72), primary)
@@ -111,18 +117,16 @@ ThemeData buildPineTheme({
     primary: primary,
     onPrimary: onPrimary,
     // 半透明表面：弹窗、弹层、列表块都自动透出背景图
-    surface: dark ? const Color(0xB312221B) : const Color(0xC4FFFFFF),
+    surface: (dark ? const Color(0xFF12221B) : const Color(0xFFFFFFFF))
+        .withValues(alpha: surfaceAlpha),
     onSurface: dark ? Pine.darkInk : Pine.lightInk,
     onSurfaceVariant: dark ? Pine.darkMuted : Pine.lightMuted,
-    surfaceContainerLow: dark
-        ? const Color(0x99081611)
-        : const Color(0x99F0F3F0),
-    surfaceContainer: dark
-        ? const Color(0xA610201A)
-        : const Color(0xA6FFFFFF),
-    surfaceContainerHigh: dark
-        ? const Color(0xA6172A22)
-        : const Color(0xA6E7EBE8),
+    surfaceContainerLow: (dark ? const Color(0xFF081611) : const Color(0xFFF0F3F0))
+        .withValues(alpha: surfaceAlpha),
+    surfaceContainer: (dark ? const Color(0xFF10201A) : const Color(0xFFFFFFFF))
+        .withValues(alpha: surfaceAlpha),
+    surfaceContainerHigh: (dark ? const Color(0xFF172A22) : const Color(0xFFE7EBE8))
+        .withValues(alpha: surfaceAlpha),
     outlineVariant: dark ? Pine.darkHairline : Pine.lightHairline,
     secondaryContainer: dark
         ? Color.alphaBlend(primary.withValues(alpha: 0.30), Pine.darkSurface)
@@ -317,6 +321,17 @@ ThemeData buildPineTheme({
     listTileTheme: ListTileThemeData(
       iconColor: dark ? Pine.darkInk : Pine.lightInk,
       textColor: dark ? Pine.darkInk : Pine.lightInk,
+      titleTextStyle: baseText.titleMedium?.copyWith(
+        fontSize: 17,
+        fontWeight: FontWeight.w700,
+        color: dark ? Pine.darkInk : Pine.lightInk,
+        shadows: const [],
+      ),
+      subtitleTextStyle: baseText.bodySmall?.copyWith(
+        fontSize: 15,
+        color: dark ? Pine.darkMuted : Pine.lightMuted,
+        shadows: const [],
+      ),
       minVerticalPadding: 14,
       contentPadding: const EdgeInsets.symmetric(
         horizontal: Pine.s16,
@@ -324,16 +339,6 @@ ThemeData buildPineTheme({
       ),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(Pine.rMd),
-      ),
-      titleTextStyle: TextStyle(
-        fontSize: 16.5,
-        fontWeight: FontWeight.w700,
-        color: dark ? Pine.darkInk : Pine.lightInk,
-      ),
-      subtitleTextStyle: TextStyle(
-        fontSize: 15.5,
-        height: 1.35,
-        color: dark ? Pine.darkMuted : Pine.lightMuted,
       ),
       leadingAndTrailingTextStyle: TextStyle(
         fontSize: 16,
@@ -398,9 +403,10 @@ ThemeData buildPineTheme({
         ),
       ),
       textStyle: TextStyle(
-        fontSize: 15.5,
+        fontSize: 16.5,
         fontWeight: FontWeight.w600,
         color: dark ? Pine.darkInk : Pine.lightInk,
+        shadows: const [],
       ),
     ),
     sliderTheme: SliderThemeData(

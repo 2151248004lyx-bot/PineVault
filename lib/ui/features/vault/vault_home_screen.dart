@@ -50,6 +50,7 @@ class VaultHomeScreen extends StatefulWidget {
 class _VaultHomeScreenState extends State<VaultHomeScreen>
     with WidgetsBindingObserver {
   static const _wideLayoutMinWidth = 900.0;
+  final _listKey = GlobalKey<_VaultListState>();
 
   bool _automaticBackupChecked = false;
   bool _automaticBackupCheckScheduled = false;
@@ -109,6 +110,13 @@ class _VaultHomeScreenState extends State<VaultHomeScreen>
                 child: CircularProgressIndicator(strokeWidth: 2),
               ),
             ),
+          if (context.pineAppearance.searchMode == PineSearchMode.hidden &&
+              !viewModel.selectionMode)
+            IconButton(
+              tooltip: '搜索',
+              onPressed: () => _listKey.currentState?.openSearch(),
+              icon: const Icon(Icons.search_rounded),
+            ),
           if (isWideLayout && !viewModel.selectionMode)
             IconButton(
               key: const Key('add-item'),
@@ -120,6 +128,11 @@ class _VaultHomeScreenState extends State<VaultHomeScreen>
             ),
           PopupMenuButton<_VaultMenuAction>(
             tooltip: '更多操作',
+            // 菜单 14 项会超出屏幕，限制高度让它能在内部滚动，不再截断
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.sizeOf(context).height * 0.68,
+              minWidth: 232,
+            ),
             color: Theme.of(context).colorScheme.surface,
             surfaceTintColor: Colors.transparent,
             elevation: 5,
@@ -184,7 +197,7 @@ class _VaultHomeScreenState extends State<VaultHomeScreen>
                       ? Icons.phonelink_lock
                       : Icons.phonelink_lock_outlined,
                   label: viewModel.deviceUnlockSupported
-                      ? (viewModel.deviceUnlockEnabled ? '关闭指纹 / 人脸解锁' : '指纹 / 人脸解锁')
+                      ? (viewModel.deviceUnlockEnabled ? '关闭指纹解锁' : '指纹解锁')
                       : '设备验证不可用',
                   active: viewModel.deviceUnlockEnabled,
                 ),
@@ -340,6 +353,7 @@ class _VaultHomeScreenState extends State<VaultHomeScreen>
                       SizedBox(
                         width: listWidth,
                         child: _VaultList(
+                          key: _listKey,
                           viewModel: viewModel,
                           selectedItemId: activeItem?.id,
                           onItemTap: (item) {
@@ -375,7 +389,7 @@ class _VaultHomeScreenState extends State<VaultHomeScreen>
                     ],
                   );
                 }
-                return _VaultList(viewModel: viewModel);
+                return _VaultList(key: _listKey, viewModel: viewModel);
               },
             ),
           ),
@@ -525,7 +539,15 @@ class _MenuRow extends StatelessWidget {
       children: [
         Icon(icon, color: color),
         const SizedBox(width: 12),
-        Text(label, style: color == null ? null : TextStyle(color: color)),
+        Text(
+          label,
+          style: Theme.of(context).textTheme.labelLarge?.copyWith(
+            fontSize: 17,
+            fontWeight: FontWeight.w700,
+            color: color,
+            shadows: const [],
+          ),
+        ),
       ],
     );
   }

@@ -3,6 +3,8 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import 'pine_appearance.dart';
+import 'pine_luminance.dart';
 import 'pine_theme.dart';
 
 /// 全局图片背景：铺满整屏，上面盖一层可调深浅的压暗遮罩，
@@ -97,7 +99,7 @@ class PineBackground extends StatelessWidget {
 }
 
 /// 页面骨架：透明 Scaffold + 图片背景，AppBar 悬浮在背景上。
-class PinePage extends StatelessWidget {
+class PinePage extends StatefulWidget {
   const PinePage({
     super.key,
     required this.child,
@@ -122,22 +124,81 @@ class PinePage extends StatelessWidget {
   final bool resizeToAvoidBottomInset;
 
   @override
+  State<PinePage> createState() => _PinePageState();
+}
+
+class _PinePageState extends State<PinePage> {
+  double? _luminance;
+
+  @override
+  void initState() {
+    super.initState();
+    _resolve();
+  }
+
+  @override
+  void didUpdateWidget(PinePage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.assetPath != oldWidget.assetPath ||
+        widget.file?.path != oldWidget.file?.path) {
+      _resolve();
+    }
+  }
+
+  Future<void> _resolve() async {
+    final key = widget.file?.path ?? widget.assetPath ?? '';
+    if (key.isEmpty) {
+      if (_luminance != null && mounted) setState(() => _luminance = null);
+      return;
+    }
+    final value = await PineLuminance.of(key, isFile: widget.file != null);
+    if (mounted && value != _luminance) setState(() => _luminance = value);
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Pine.canvasDark,
+    final base = Theme.of(context);
+    final appearance = context.pineAppearance;
+    // 文字明暗：自动按背景亮度判，也可由用户强制深色字/白色字
+    final auto = _luminance == null
+        ? base.brightness
+        : (_luminance! >= PineLuminance.threshold
+              ? Brightness.light
+              : Brightness.dark);
+    final brightness = switch (appearance.inkMode) {
+      PineInkMode.auto => auto,
+      PineInkMode.dark => Brightness.dark,
+      PineInkMode.light => Brightness.light,
+    };
+
+    final page = Scaffold(
+      backgroundColor: brightness == Brightness.dark
+          ? Pine.darkCanvas
+          : Pine.lightCanvas,
       extendBody: true,
       extendBodyBehindAppBar: true,
-      resizeToAvoidBottomInset: resizeToAvoidBottomInset,
-      appBar: appBar,
-      floatingActionButton: floatingActionButton,
-      bottomNavigationBar: bottomNavigationBar,
+      resizeToAvoidBottomInset: widget.resizeToAvoidBottomInset,
+      appBar: widget.appBar,
+      floatingActionButton: widget.floatingActionButton,
+      bottomNavigationBar: widget.bottomNavigationBar,
       body: PineBackground(
-        assetPath: assetPath,
-        file: file,
-        veil: veil,
-        imageBlur: imageBlur,
-        child: SafeArea(bottom: false, child: child),
+        assetPath: widget.assetPath,
+        file: widget.file,
+        veil: widget.veil,
+        imageBlur: widget.imageBlur,
+        child: SafeArea(bottom: false, child: widget.child),
       ),
+    );
+
+    if (brightness == base.brightness) return page;
+    return Theme(
+      data: buildPineTheme(
+        primary: base.colorScheme.primary,
+        brightness: brightness,
+        surfaceOpacity: appearance.surfaceOpacity,
+        textOutline: appearance.textOutline,
+      ),
+      child: page,
     );
   }
 }
@@ -180,19 +241,24 @@ class PineGlassCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final primary = Theme.of(context).colorScheme.primary;
     final isLight = Theme.of(context).brightness == Brightness.light;
-    // 浅底模式用淡黑玻璃配深色字，深底模式用淡白玻璃配浅色字
-    const lightGlass = Color(0x8CFFFFFF); // 55% 白，透出背景纹理
-    const lightGlassLine = Color(0x24000000);
+    // 块的不透明度由用户在外观页自己调：0 几乎全透，1 接近实心
+    final opacity = context.pineAppearance.surfaceOpacity.clamp(0.0, 1.0);
+    final glassAlpha = (0.10 + opacity * 0.62).clamp(0.0, 0.85);
+    final lightGlass = Colors.white.withValues(alpha: glassAlpha);
+    final lightGlassLine = Colors.black.withValues(alpha: 0.10 + opacity * 0.10);
+    final darkGlass = Colors.black.withValues(alpha: glassAlpha);
     final bg =
         color ??
         (highlighted
             ? primary.withValues(alpha: 0.30)
-            : (isLight ? lightGlass : Pine.glass));
+            : (isLight ? lightGlass : darkGlass));
     final border =
         borderColor ??
         (highlighted
             ? primary.withValues(alpha: 0.95)
-            : (isLight ? lightGlassLine : Pine.glassLine));
+            : (isLight
+                  ? lightGlassLine
+                  : Colors.white.withValues(alpha: 0.14 + opacity * 0.12)));
 
     Widget content = DecoratedBox(
       decoration: BoxDecoration(

@@ -2,6 +2,7 @@ part of 'vault_home_screen.dart';
 
 class _VaultList extends StatefulWidget {
   const _VaultList({
+    super.key,
     required this.viewModel,
     this.onItemTap,
     this.selectedItemId,
@@ -16,6 +17,20 @@ class _VaultList extends StatefulWidget {
 }
 
 class _VaultListState extends State<_VaultList> {
+  /// 搜索框是否展开（收起来时点放大镜或下拉才展开）
+  bool _searchOpen = false;
+
+  void openSearch() {
+    if (_searchOpen) return;
+    setState(() => _searchOpen = true);
+  }
+
+  void _closeSearch() {
+    if (!_searchOpen) return;
+    _searchController.clear();
+    setState(() => _searchOpen = false);
+  }
+
   final _searchController = TextEditingController();
 
   @override
@@ -28,10 +43,21 @@ class _VaultListState extends State<_VaultList> {
   Widget build(BuildContext context) {
     final viewModel = widget.viewModel;
     final items = viewModel.items;
+    final appearance = context.pineAppearance;
+    // 搜索框：默认收起来，点右上角放大镜或往下拉才出现
+    final showSearch =
+        appearance.searchMode == PineSearchMode.inline || _searchOpen;
     return Column(
       children: [
-        _SearchBar(controller: _searchController, viewModel: viewModel),
-        _GroupChips(viewModel: viewModel),
+        if (showSearch)
+          _SearchBar(
+            controller: _searchController,
+            viewModel: viewModel,
+            onClose: appearance.searchMode == PineSearchMode.inline
+                ? null
+                : _closeSearch,
+          ),
+        if (appearance.showGroups) _GroupChips(viewModel: viewModel),
         if (viewModel.selectionMode) _SelectionBar(viewModel: viewModel),
         Expanded(
           child: items.isEmpty
@@ -41,30 +67,74 @@ class _VaultListState extends State<_VaultList> {
                       ? null
                       : () => _openEditor(context, viewModel),
                 )
-              : ListView.builder(
-                  padding: const EdgeInsets.fromLTRB(
-                    Pine.s16,
-                    Pine.s4,
-                    Pine.s16,
-                    110,
-                  ),
-                  itemCount: items.length,
-                  itemBuilder: (context, index) {
-                    final item = items[index];
-                    return _VaultRow(
-                      item: item,
-                      viewModel: viewModel,
-                      selected: item.id == widget.selectedItemId,
-                      onTap: viewModel.selectionMode
-                          ? () => viewModel.toggleItemSelection(item.id)
-                          : widget.onItemTap == null
-                          ? () => _openViewer(context, viewModel, item)
-                          : () => widget.onItemTap!(item),
-                      onLongPress: viewModel.selectionMode
-                          ? null
-                          : () => _showItemActions(context, item),
-                    );
+              : NotificationListener<ScrollNotification>(
+                  onNotification: (notification) {
+                    // 列表已经在最顶还继续往下拉，就把搜索栏拉出来
+                    if (!showSearch &&
+                        notification.metrics.pixels <= -48 &&
+                        notification is ScrollUpdateNotification) {
+                      openSearch();
+                    }
+                    return false;
                   },
+                  child: ListView.builder(
+                    padding: const EdgeInsets.fromLTRB(
+                      Pine.s16,
+                      Pine.s6,
+                      Pine.s16,
+                      110,
+                    ),
+                    itemCount: items.length,
+                    itemBuilder: (context, index) {
+                      final item = items[index];
+                      final row = _VaultRow(
+                        item: item,
+                        viewModel: viewModel,
+                        selected: item.id == widget.selectedItemId,
+                        onTap: viewModel.selectionMode
+                            ? () => viewModel.toggleItemSelection(item.id)
+                            : widget.onItemTap == null
+                            ? () => _openViewer(context, viewModel, item)
+                            : () => widget.onItemTap!(item),
+                        onLongPress: viewModel.selectionMode
+                            ? null
+                            : () => _showItemActions(context, item),
+                      );
+                      if (viewModel.selectionMode) return row;
+                      // 左滑删除
+                      return Dismissible(
+                        key: ValueKey(item.id),
+                        direction: DismissDirection.endToStart,
+                        background: Container(
+                          margin: const EdgeInsets.symmetric(vertical: 6),
+                          padding: const EdgeInsets.only(right: 26),
+                          alignment: Alignment.centerRight,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFE04C63),
+                            borderRadius: BorderRadius.circular(Pine.rCard),
+                          ),
+                          child: const Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(Icons.delete_outline, color: Colors.white, size: 26),
+                              SizedBox(height: 2),
+                              Text(
+                                '删除',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        confirmDismiss: (_) => _confirmDelete(context, item),
+                        onDismissed: (_) => viewModel.deleteItem(item),
+                        child: row,
+                      );
+                    },
+                  ),
                 ),
         ),
         if (viewModel.selectionMode && viewModel.selectedItemIds.isNotEmpty)
@@ -74,11 +144,43 @@ class _VaultListState extends State<_VaultList> {
   }
 }
 
+/// 左滑删除前的确认
+Future<bool> _confirmDelete(BuildContext context, VaultItem item) async {
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: const Text('删除这条密码？'),
+      content: Text('「${item.title}」删除后无法恢复。'),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context, false),
+          child: const Text('取消'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, true),
+          style: FilledButton.styleFrom(
+            backgroundColor: const Color(0xFFE04C63),
+          ),
+          child: const Text('删除'),
+        ),
+      ],
+    ),
+  );
+  return ok ?? false;
+}
+
 class _SearchBar extends StatelessWidget {
-  const _SearchBar({required this.controller, required this.viewModel});
+  const _SearchBar({
+    required this.controller,
+    required this.viewModel,
+    this.onClose,
+  });
 
   final TextEditingController controller;
   final VaultViewModel viewModel;
+
+  /// 收起来的模式下，右侧给一个关闭按钮把搜索框收回
+  final VoidCallback? onClose;
 
   @override
   Widget build(BuildContext context) {
@@ -87,9 +189,15 @@ class _SearchBar extends StatelessWidget {
       child: Container(
         height: 58,
         decoration: BoxDecoration(
-          color: Pine.glassStrong,
+          color: Theme.of(context).brightness == Brightness.dark
+              ? Pine.glassStrong
+              : Pine.lightGlassStrong,
           borderRadius: BorderRadius.circular(29),
-          border: Border.all(color: Pine.glassLine),
+          border: Border.all(
+            color: Theme.of(context).brightness == Brightness.dark
+                ? Pine.glassLine
+                : Pine.lightGlassLine,
+          ),
         ),
         padding: const EdgeInsets.only(left: Pine.s16, right: Pine.s8),
         child: ValueListenableBuilder<TextEditingValue>(
@@ -134,6 +242,13 @@ class _SearchBar extends StatelessWidget {
                       viewModel.setQuery('');
                     },
                     icon: const Icon(Icons.close_rounded, size: 20),
+                    color: Pine.muted(context),
+                  ),
+                if (onClose != null)
+                  IconButton(
+                    tooltip: '收起搜索',
+                    onPressed: onClose,
+                    icon: const Icon(Icons.keyboard_arrow_up_rounded, size: 24),
                     color: Pine.muted(context),
                   ),
               ],
@@ -389,7 +504,11 @@ class _VaultRow extends StatelessWidget {
           ),
           const SizedBox(width: Pine.s8),
           Material(
-            color: selected ? primary : Pine.glassStrong,
+            color: selected
+                ? primary
+                : (Theme.of(context).brightness == Brightness.dark
+                      ? Pine.glassStrong
+                      : Pine.lightGlassStrong),
             shape: const CircleBorder(),
             child: InkWell(
               customBorder: const CircleBorder(),

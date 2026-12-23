@@ -190,12 +190,12 @@ class _UnlockScreenState extends State<UnlockScreen> {
                       key: const Key('device-unlock-vault'),
                       onPressed: widget.busy ? null : widget.onDeviceUnlock,
                       icon: const Icon(Icons.face_retouching_natural, size: 22),
-                      label: const Text('指纹 / 人脸 / 锁屏密码'),
+                      label: const Text('指纹 / 锁屏密码解锁'),
                     ),
                   ] else ...[
                     const SizedBox(height: Pine.s12),
                     Text(
-                      '想不用输密码？进库后在右上角菜单开启「指纹 / 人脸解锁」',
+                      '想不用输密码？进库后在右上角菜单开启「指纹解锁」',
                       textAlign: TextAlign.center,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: Pine.muted(context),

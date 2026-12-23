@@ -122,6 +122,8 @@ class _PineVaultAppState extends State<PineVaultApp>
             primary: _appearance.primary,
             brightness: _appearance.brightness,
             fontFamily: windowsFontFamily,
+            surfaceOpacity: _appearance.surfaceOpacity,
+            textOutline: _appearance.textOutline,
           );
           return MultiProvider(
             providers: [
@@ -132,6 +134,11 @@ class _PineVaultAppState extends State<PineVaultApp>
             child: MaterialApp(
               title: '松匣',
               debugShowCheckedModeBanner: false,
+              builder: (context, child) => MediaQuery.withClampedTextScaling(
+                minScaleFactor: _appearance.textScale,
+                maxScaleFactor: _appearance.textScale,
+                child: child ?? const SizedBox.shrink(),
+              ),
               theme: theme,
               darkTheme: theme,
               themeMode: _appearance.lightSurface ? ThemeMode.light : ThemeMode.dark,
