@@ -110,16 +110,19 @@ ThemeData buildPineTheme({
   final scheme = base.copyWith(
     primary: primary,
     onPrimary: onPrimary,
-    surface: dark ? Pine.darkSurface : Pine.lightSurface,
+    // 半透明表面：弹窗、弹层、列表块都自动透出背景图
+    surface: dark ? const Color(0xB312221B) : const Color(0xC4FFFFFF),
     onSurface: dark ? Pine.darkInk : Pine.lightInk,
     onSurfaceVariant: dark ? Pine.darkMuted : Pine.lightMuted,
     surfaceContainerLow: dark
-        ? const Color(0xFF0C1813)
-        : const Color(0xFFF0F3F0),
-    surfaceContainer: dark ? const Color(0xFF10201A) : Colors.white,
+        ? const Color(0x99081611)
+        : const Color(0x99F0F3F0),
+    surfaceContainer: dark
+        ? const Color(0xA610201A)
+        : const Color(0xA6FFFFFF),
     surfaceContainerHigh: dark
-        ? const Color(0xFF172A22)
-        : const Color(0xFFE7EBE8),
+        ? const Color(0xA6172A22)
+        : const Color(0xA6E7EBE8),
     outlineVariant: dark ? Pine.darkHairline : Pine.lightHairline,
     secondaryContainer: dark
         ? Color.alphaBlend(primary.withValues(alpha: 0.30), Pine.darkSurface)
@@ -214,7 +217,7 @@ ThemeData buildPineTheme({
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: dark ? Pine.glassStrong : Colors.white,
+      fillColor: dark ? Pine.glassStrong : const Color(0x8CFFFFFF),
       isDense: true,
       contentPadding: const EdgeInsets.symmetric(
         horizontal: Pine.s16,
@@ -278,7 +281,7 @@ ThemeData buildPineTheme({
       ),
     ),
     chipTheme: ChipThemeData(
-      backgroundColor: dark ? Pine.glass : Colors.white,
+      backgroundColor: dark ? Pine.glass : const Color(0x8CFFFFFF),
       selectedColor: scheme.primary,
       side: BorderSide(
         color: dark ? Pine.glassLine : Pine.lightHairline,
@@ -337,7 +340,7 @@ ThemeData buildPineTheme({
       ),
     ),
     cardTheme: CardThemeData(
-      color: dark ? Pine.glass : Colors.white,
+      color: dark ? Pine.glass : const Color(0x8CFFFFFF),
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       margin: const EdgeInsets.symmetric(vertical: 6),

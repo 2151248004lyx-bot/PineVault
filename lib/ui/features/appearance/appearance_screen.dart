@@ -263,7 +263,7 @@ class _AppearanceScreenState extends State<AppearanceScreen> {
             '背景图只存在这台手机上。换手机前点“导出外观包”存一份（可丢进坚果云），'
             '新手机装好后点“导入外观包”就能还原背景和配色。',
             style: TextStyle(
-              fontSize: 14.5,
+              fontSize: 16.5,
               color: Theme.of(context).colorScheme.onSurfaceVariant,
               height: 1.5,
             ),
@@ -286,7 +286,7 @@ class _SectionLabel extends StatelessWidget {
       child: Text(
         text,
         style: TextStyle(
-          fontSize: 15,
+          fontSize: 17,
           fontWeight: FontWeight.w800,
           letterSpacing: 1.6,
           color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -390,7 +390,7 @@ class _Thumb extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontSize: 13.5,
+              fontSize: 15.5,
               fontWeight: FontWeight.w700,
               color: selected
                           ? primary
@@ -438,7 +438,7 @@ class _SwitchRow extends StatelessWidget {
                 Text(
                   subtitle,
                   style: TextStyle(
-                    fontSize: 14.5,
+                    fontSize: 16.5,
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                     height: 1.4,
                   ),
@@ -516,7 +516,7 @@ class _PageRow extends StatelessWidget {
                   Text(
                     following ? '跟随默认背景' : label,
                     style: TextStyle(
-                      fontSize: 14.5,
+                      fontSize: 16.5,
                       color: following
                           ? Theme.of(context).colorScheme.onSurfaceVariant
                           : primary,
@@ -541,7 +541,7 @@ class _PageRow extends StatelessWidget {
     final primary = Theme.of(context).colorScheme.primary;
     await showModalBottomSheet<void>(
       context: context,
-      backgroundColor: const Color(0xFF10201A),
+      backgroundColor: Colors.transparent,
       showDragHandle: true,
       isScrollControlled: true,
       builder: (sheetContext) {
@@ -672,7 +672,7 @@ class _SliderRow extends StatelessWidget {
             Text(
               label,
               style: TextStyle(
-                fontSize: 15,
+                fontSize: 17,
                 fontWeight: FontWeight.w800,
                 color: primary,
               ),
@@ -682,7 +682,7 @@ class _SliderRow extends StatelessWidget {
         Text(
           subtitle,
           style: TextStyle(
-            fontSize: 14.5,
+            fontSize: 16.5,
             color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
         ),
@@ -744,7 +744,7 @@ class _ColorDot extends StatelessWidget {
           Text(
             name,
             style: TextStyle(
-              fontSize: 13.5,
+              fontSize: 15.5,
               fontWeight: FontWeight.w700,
               color: selected
                   ? Theme.of(context).colorScheme.onPrimary
@@ -792,7 +792,7 @@ class _ModeChip extends StatelessWidget {
             label,
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontSize: 15,
+              fontSize: 17,
               fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
               color: selected ? scheme.primary : scheme.onSurface,
             ),

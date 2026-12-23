@@ -206,7 +206,7 @@ class _GroupChips extends StatelessWidget {
             child: Text(
               '$count',
               style: TextStyle(
-                fontSize: 13.5,
+                fontSize: 15.5,
                 fontWeight: FontWeight.w800,
                 color: selected
                     ? Theme.of(context).colorScheme.onPrimary
@@ -373,7 +373,7 @@ class _VaultRow extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
                     style: theme.textTheme.bodySmall?.copyWith(
-                      fontSize: 15,
+                      fontSize: 17,
                       fontWeight: FontWeight.w700,
                       letterSpacing: viewModel.showPasswords ? 0.6 : 2.2,
                       color: primary,
