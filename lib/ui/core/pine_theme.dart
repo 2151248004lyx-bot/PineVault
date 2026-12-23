@@ -206,7 +206,8 @@ ThemeData buildPineTheme({
       ),
       titleTextStyle: baseText.titleLarge?.copyWith(
         fontWeight: FontWeight.w800,
-        fontSize: 18,
+        fontSize: 22,
+        shadows: _inkShadow,
         color: dark ? Pine.darkInk : Pine.lightInk,
       ),
     ),
