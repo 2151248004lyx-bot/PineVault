@@ -6,6 +6,8 @@ import '../../../data/models/sync_history_entry.dart';
 import '../../../data/models/kdbx_transfer_data.dart';
 import '../../../data/repositories/vault_repository.dart';
 import '../../../data/services/kdbx_transfer_service.dart';
+import '../../../data/services/generic_export_service.dart';
+import '../../../data/services/generic_import_service.dart';
 import '../../../data/services/device_unlock_service.dart';
 import '../../../data/services/sync_history_service.dart';
 import '../../../domain/models/vault_item.dart';
@@ -650,6 +652,54 @@ class VaultViewModel extends ChangeNotifier {
         bytes: bytes,
         password: password,
       );
+      if (!_isSessionActive(sessionVersion)) return null;
+      final preview = KdbxImportPreview(
+        data: data,
+        duplicateIndexes: _repository.findKdbxDuplicateIndexes(data),
+      );
+      _state = VaultAppState.unlocked;
+      notifyListeners();
+      return preview;
+    } catch (error) {
+      if (!_isSessionActive(sessionVersion)) return null;
+      _state = VaultAppState.unlocked;
+      _errorMessage = _readableError(error);
+      notifyListeners();
+      return null;
+    }
+  }
+
+  /// 导出通用表格（CSV）：给 Chrome / Bitwarden / KeePass 等使用。
+  Future<String?> buildCsvExport() async {
+    if (state != VaultAppState.unlocked &&
+        state != VaultAppState.saving &&
+        state != VaultAppState.syncing) {
+      _errorMessage = '请先解锁密码库';
+      notifyListeners();
+      return null;
+    }
+    try {
+      return const GenericExportService().toCsv(
+        items: items,
+        groups: groups,
+      );
+    } catch (error) {
+      _errorMessage = _readableError(error);
+      notifyListeners();
+      return null;
+    }
+  }
+
+  /// 通用备份导入：CSV / TSV / JSON 自动识别，无需密码。
+  Future<KdbxImportPreview?> prepareGenericImport({
+    required Uint8List bytes,
+  }) async {
+    final sessionVersion = _sessionVersion;
+    _state = VaultAppState.saving;
+    _errorMessage = null;
+    notifyListeners();
+    try {
+      final data = const GenericImportService().decode(bytes);
       if (!_isSessionActive(sessionVersion)) return null;
       final preview = KdbxImportPreview(
         data: data,

@@ -45,6 +45,86 @@ enum PinePageSlot {
   final String label;
 }
 
+/// 一键主题套装：一套里包含主色、配套背景和画面参数。
+class PineThemeSet {
+  const PineThemeSet({
+    required this.name,
+    required this.primary,
+    required this.preset,
+    this.veil = 0.30,
+    this.surfaceOpacity = 0.34,
+    this.inkMode = PineInkMode.auto,
+    this.textOutline = 0,
+  });
+
+  final String name;
+  final Color primary;
+  final PineBgPreset preset;
+  final double veil;
+  final double surfaceOpacity;
+  final PineInkMode inkMode;
+  final double textOutline;
+
+  static const all = <PineThemeSet>[
+    PineThemeSet(
+      name: '雾林绿',
+      primary: Color(0xFF57F2A6),
+      preset: PineBgPreset.forest,
+      veil: 0.26,
+      surfaceOpacity: 0.30,
+    ),
+    PineThemeSet(
+      name: '墨绿流光',
+      primary: Color(0xFF57F2A6),
+      preset: PineBgPreset.green,
+      veil: 0.30,
+      surfaceOpacity: 0.34,
+    ),
+    PineThemeSet(
+      name: '绿叶清透',
+      primary: Color(0xFF6ED49A),
+      preset: PineBgPreset.leaf,
+      veil: 0.24,
+      surfaceOpacity: 0.26,
+    ),
+    PineThemeSet(
+      name: '星夜',
+      primary: Color(0xFF9BB8D3),
+      preset: PineBgPreset.star,
+      veil: 0.28,
+      surfaceOpacity: 0.30,
+    ),
+    PineThemeSet(
+      name: '石纹银',
+      primary: Color(0xFFC2CBD4),
+      preset: PineBgPreset.marble,
+      veil: 0.26,
+      surfaceOpacity: 0.32,
+    ),
+    PineThemeSet(
+      name: '沙丘暖',
+      primary: Color(0xFFD9BC97),
+      preset: PineBgPreset.dune,
+      veil: 0.26,
+      surfaceOpacity: 0.32,
+    ),
+    PineThemeSet(
+      name: '水墨',
+      primary: Color(0xFFB4A7C9),
+      preset: PineBgPreset.ink,
+      veil: 0.28,
+      surfaceOpacity: 0.30,
+    ),
+    PineThemeSet(
+      name: '几何',
+      primary: Color(0xFFE0A9B8),
+      preset: PineBgPreset.geo,
+      veil: 0.28,
+      surfaceOpacity: 0.30,
+    ),
+  ];
+}
+
 /// 某个页面最终使用的背景。
 class PineBgSelection {
   const PineBgSelection({this.assetPath, this.filePath});
@@ -259,6 +339,23 @@ class PineAppearance extends ChangeNotifier {
   void setShowGroups(bool value) {
     if (_showGroups == value) return;
     _showGroups = value;
+    notifyListeners();
+    _persist();
+  }
+
+  /// 一键应用主题套装：主色、背景、遮罩、块不透明度、文字明暗一起换。
+  void applyThemeSet(PineThemeSet set) {
+    _primary = set.primary;
+    _globalPreset = set.preset;
+    _customGlobalPath = null;
+    _veil = set.veil;
+    _surfaceOpacity = set.surfaceOpacity;
+    _inkMode = set.inkMode;
+    _textOutline = set.textOutline;
+    _lightSurface = false;
+    _pagePresets.clear();
+    _pageCustomPaths.clear();
+    _perPageEnabled = false;
     notifyListeners();
     _persist();
   }

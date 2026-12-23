@@ -105,6 +105,13 @@ class _AppearanceScreenState extends State<AppearanceScreen> {
           40,
         ),
         children: [
+          const _SectionLabel('一键主题套装'),
+          const SizedBox(height: Pine.s10),
+          _ThemeSetStrip(
+            appearance: appearance,
+            current: appearance.primary,
+          ),
+          const SizedBox(height: Pine.s20),
           const _SectionLabel('内置背景图'),
           const SizedBox(height: Pine.s10),
           _PresetGrid(
@@ -909,6 +916,103 @@ class _ModeChip extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _ThemeSetStrip extends StatelessWidget {
+  const _ThemeSetStrip({required this.appearance, required this.current});
+
+  final PineAppearance appearance;
+  final Color current;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return SizedBox(
+      height: 132,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: PineThemeSet.all.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 10),
+        itemBuilder: (context, index) {
+          final set = PineThemeSet.all[index];
+          final active =
+              appearance.globalCustomPath == null &&
+              appearance.globalPreset == set.preset;
+          return GestureDetector(
+            onTap: () {
+              appearance.applyThemeSet(set);
+              showAppMessage(context, '已换成「${set.name}」套装，可继续微调');
+            },
+            child: Container(
+              width: 108,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(Pine.rCard),
+                border: Border.all(
+                  color: active ? set.primary : Colors.white24,
+                  width: active ? 2 : 1,
+                ),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Image.asset(set.preset.asset, fit: BoxFit.cover),
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Colors.black.withValues(alpha: 0.10),
+                          Colors.black.withValues(alpha: 0.62),
+                        ],
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    left: 10,
+                    right: 10,
+                    bottom: 10,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          width: 20,
+                          height: 20,
+                          decoration: BoxDecoration(
+                            color: set.primary,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          set.name,
+                          style: theme.textTheme.labelLarge?.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (active)
+                    Positioned(
+                      right: 8,
+                      top: 8,
+                      child: Icon(
+                        Icons.check_circle,
+                        size: 20,
+                        color: set.primary,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          );
+        },
       ),
     );
   }

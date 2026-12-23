@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pine_vault/app/pine_vault_app.dart';
+import 'package:pine_vault/ui/core/pine_appearance.dart';
 import 'package:pine_vault/ui/features/backup/backup_view_model.dart';
 import 'package:pine_vault/domain/models/vault_group.dart';
 import 'package:pine_vault/domain/models/vault_item.dart';
@@ -124,6 +125,9 @@ class _FakeBackupViewModel extends ChangeNotifier implements BackupViewModel {
 
   @override
   Future<bool> checkAutomatic() async => true;
+
+  @override
+  void attachAppearance(PineAppearance appearance) {}
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

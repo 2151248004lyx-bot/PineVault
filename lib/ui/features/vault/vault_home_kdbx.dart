@@ -34,13 +34,88 @@ Future<void> _importKdbx(BuildContext context, VaultViewModel viewModel) async {
     bytes: bytes,
     password: password,
   );
+  await _reviewAndImport(context, viewModel, preview);
+}
+
+/// 通用导入：不挑后缀，CSV / TSV / JSON 自动识别；
+/// 若是 KDBX 文件则自动转为密码解密流程。
+Future<void> _importBackup(
+  BuildContext context,
+  VaultViewModel viewModel,
+) async {
+  PlatformFile? file;
+  try {
+    file = await FilePicker.pickFile(
+      dialogTitle: '选择其他软件的备份文件',
+      type: FileType.any,
+    );
+  } catch (error) {
+    if (context.mounted) _showMessage(context, '无法选择文件：$error');
+    return;
+  }
+  if (file == null || !context.mounted) return;
+
+  Uint8List bytes;
+  try {
+    bytes = await file.readAsBytes();
+  } catch (error) {
+    if (context.mounted) _showMessage(context, '无法读取文件：$error');
+    return;
+  }
+  if (bytes.isEmpty) {
+    _showMessage(context, '这个文件是空的');
+    return;
+  }
+  if (_looksLikeKdbx(bytes)) {
+    await _importKdbxBytes(context, viewModel, fileName: file.name, bytes: bytes);
+    return;
+  }
+  final preview = await viewModel.prepareGenericImport(bytes: bytes);
+  await _reviewAndImport(context, viewModel, preview);
+}
+
+Future<void> _importKdbxBytes(
+  BuildContext context,
+  VaultViewModel viewModel, {
+  required String fileName,
+  required Uint8List bytes,
+}) async {
+  if (!context.mounted) return;
+  final password = await showModalBottomSheet<String>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    backgroundColor: Colors.transparent,
+    builder: (_) => _KdbxPasswordSheet.import(fileName: fileName),
+  );
+  if (password == null || !context.mounted) return;
+  final preview = await viewModel.prepareKdbxImport(
+    bytes: bytes,
+    password: password,
+  );
+  await _reviewAndImport(context, viewModel, preview);
+}
+
+bool _looksLikeKdbx(Uint8List bytes) {
+  if (bytes.length < 4) return false;
+  return bytes[0] == 0x03 &&
+      bytes[1] == 0xD9 &&
+      bytes[2] == 0xA2 &&
+      bytes[3] == 0x9A;
+}
+
+Future<void> _reviewAndImport(
+  BuildContext context,
+  VaultViewModel viewModel,
+  KdbxImportPreview? preview,
+) async {
   if (!context.mounted) return;
   if (preview == null) {
-    _showMessage(context, viewModel.errorMessage ?? 'KDBX 导入失败');
+    _showMessage(context, viewModel.errorMessage ?? '导入失败');
     return;
   }
   if (preview.data.entries.isEmpty) {
-    _showMessage(context, 'KDBX 中没有可导入的密码条目');
+    _showMessage(context, '文件里没有可导入的密码条目');
     return;
   }
   final selectedIndexes = await showModalBottomSheet<Set<int>>(
@@ -54,7 +129,7 @@ Future<void> _importKdbx(BuildContext context, VaultViewModel viewModel) async {
   final summary = await viewModel.completeKdbxImport(preview, selectedIndexes);
   if (!context.mounted) return;
   if (summary == null) {
-    _showMessage(context, viewModel.errorMessage ?? 'KDBX 导入失败');
+    _showMessage(context, viewModel.errorMessage ?? '导入失败');
     return;
   }
   _showMessage(
@@ -371,6 +446,31 @@ class _ImportStatusBadge extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+Future<void> _exportCsv(BuildContext context, VaultViewModel viewModel) async {
+  final now = DateTime.now();
+  final name =
+      '松匣-通用表格-${now.year}${_twoDigits(now.month)}${_twoDigits(now.day)}.csv';
+  try {
+    final csv = await viewModel.buildCsvExport();
+    if (!context.mounted) return;
+    if (csv == null) {
+      _showMessage(context, viewModel.errorMessage ?? '导出失败，请先解锁');
+      return;
+    }
+    final path = await FilePicker.saveFile(
+      dialogTitle: '导出通用表格（CSV）',
+      fileName: name,
+      bytes: Uint8List.fromList(utf8.encode(csv)),
+      mimeType: 'text/csv',
+    );
+    if (path != null && context.mounted) {
+      _showMessage(context, '表格已导出，其他密码软件都能导入');
+    }
+  } catch (error) {
+    if (context.mounted) _showMessage(context, '导出失败：$error');
   }
 }
 

@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../../../data/repositories/backup_repository.dart';
+import '../../../data/services/backup_envelope.dart';
 import '../../../data/services/backup_state_service.dart';
 import '../../../domain/models/backup_entry.dart';
+import '../../core/pine_appearance.dart';
 import '../vault/vault_view_model.dart';
 
 class BackupViewModel extends ChangeNotifier {
@@ -22,6 +24,22 @@ class BackupViewModel extends ChangeNotifier {
   List<BackupEntry> _webDav = const [];
   bool _busy = false;
   String? _message;
+  PineAppearance? _appearance;
+
+  /// 由 App 启动时注入：备份时把背景图与主题外观一起写进备份文件。
+  void attachAppearance(PineAppearance appearance) {
+    _appearance = appearance;
+  }
+
+  Future<String?> _uiBundle() async {
+    final appearance = _appearance;
+    if (appearance == null) return null;
+    try {
+      return await appearance.exportBundle();
+    } catch (_) {
+      return null;
+    }
+  }
 
   BackupState get state => _state;
   List<BackupEntry> get local => _local;
@@ -34,8 +52,11 @@ class BackupViewModel extends ChangeNotifier {
   Future<BackupExport?> prepareExport() async {
     if (actionsDisabled) return null;
     try {
+      final bundle = await _uiBundle();
       return await _vaultViewModel.runExclusiveVaultOperation(
-        () async => _repository.prepareExport(),
+        () async => _repository.prepareExport(
+          wrap: (raw) => BackupEnvelope.wrap(raw, bundle),
+        ),
       );
     } catch (error) {
       _message = _readable(error);
@@ -106,7 +127,11 @@ class BackupViewModel extends ChangeNotifier {
         final messages = <String>[];
         if (localDue) {
           try {
-            await _repository.createLocal(prefix: 'auto');
+            final bundle = await _uiBundle();
+            await _repository.createLocal(
+              prefix: 'auto',
+              wrap: (raw) => BackupEnvelope.wrap(raw, bundle),
+            );
             messages.add('本地自动备份成功');
           } catch (error) {
             messages.add('本地自动备份失败：${_readable(error)}');
@@ -114,7 +139,11 @@ class BackupViewModel extends ChangeNotifier {
         }
         if (webDavDue) {
           try {
-            await _repository.createWebDav(prefix: 'auto');
+            final webDavBundle = await _uiBundle();
+            await _repository.createWebDav(
+              prefix: 'auto',
+              wrap: (raw) => BackupEnvelope.wrap(raw, webDavBundle),
+            );
             messages.add('WebDAV 自动备份成功');
           } catch (error) {
             messages.add('WebDAV 自动备份失败：${_readable(error)}');
@@ -135,8 +164,23 @@ class BackupViewModel extends ChangeNotifier {
     }
   }
 
-  Future<bool> createLocal() => _run(() => _repository.createLocal());
-  Future<bool> createWebDav() => _run(() => _repository.createWebDav());
+  Future<bool> createLocal() async {
+    final bundle = await _uiBundle();
+    return _run(
+      () => _repository.createLocal(
+        wrap: (raw) => BackupEnvelope.wrap(raw, bundle),
+      ),
+    );
+  }
+
+  Future<bool> createWebDav() async {
+    final bundle = await _uiBundle();
+    return _run(
+      () => _repository.createWebDav(
+        wrap: (raw) => BackupEnvelope.wrap(raw, bundle),
+      ),
+    );
+  }
   Future<void> recordManualLocalBackup(String vaultId) async {
     _state = await _repository.recordManualLocalBackup(vaultId);
     notifyListeners();
@@ -163,10 +207,18 @@ class BackupViewModel extends ChangeNotifier {
     _busy = true;
     _message = null;
     notifyListeners();
+    final payload = BackupEnvelope.unwrap(encoded);
     try {
       final result = await _vaultViewModel.runExclusiveVaultOperation(
-        () => _repository.restore(encoded, password),
+        () => _repository.restore(payload.vault, password),
       );
+      if (payload.hasAppearance) {
+        try {
+          await _appearance?.importBundle(payload.appearance!);
+        } catch (_) {
+          // 外观还原失败不影响密码库恢复
+        }
+      }
       _message = switch (result) {
         BackupRestoreResult(webDavSynced: true) => '恢复成功，已同步到 WebDAV',
         BackupRestoreResult(webDavConfigured: false) => '恢复成功；尚未配置 WebDAV',

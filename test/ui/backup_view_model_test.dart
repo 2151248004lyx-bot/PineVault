@@ -78,13 +78,19 @@ class _FakeBackupRepository implements BackupRepository {
       BackupState(lastLocalAt: DateTime.utc(2026, 9, 10));
 
   @override
-  Future<void> createLocal({String prefix = 'manual'}) async {
+  Future<void> createLocal({
+    String prefix = 'manual',
+    String Function(String vault)? wrap,
+  }) async {
     expect(prefix, 'auto');
     localCreates++;
   }
 
   @override
-  Future<void> createWebDav({String prefix = 'manual'}) async {
+  Future<void> createWebDav({
+    String prefix = 'manual',
+    String Function(String vault)? wrap,
+  }) async {
     expect(prefix, 'auto');
     webDavCreates++;
   }

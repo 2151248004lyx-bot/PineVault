@@ -47,8 +47,13 @@ class BackupRepository {
 
   String get vaultId => _vaultRepository.currentVaultId!;
   String export() => _vaultRepository.exportEncryptedVault();
-  BackupExport prepareExport() =>
-      BackupExport(vaultId: vaultId, encoded: export());
+  BackupExport prepareExport({String Function(String vault)? wrap}) {
+    final raw = export();
+    return BackupExport(
+      vaultId: vaultId,
+      encoded: wrap == null ? raw : wrap(raw),
+    );
+  }
 
   Future<BackupState> loadState() => _stateService.read(vaultId);
   Future<List<BackupEntry>> localBackups() => _localService.list(vaultId);
@@ -82,9 +87,17 @@ class BackupRepository {
     return updated;
   }
 
-  Future<void> createLocal({String prefix = 'manual'}) async {
+  Future<void> createLocal({
+    String prefix = 'manual',
+    String Function(String vault)? wrap,
+  }) async {
     final id = vaultId;
-    await _localService.create(id, export(), prefix: prefix);
+    final raw = export();
+    await _localService.create(
+      id,
+      wrap == null ? raw : wrap(raw),
+      prefix: prefix,
+    );
     final state = await _stateService.read(id);
     await _stateService.write(
       id,
@@ -92,7 +105,10 @@ class BackupRepository {
     );
   }
 
-  Future<void> createWebDav({String prefix = 'manual'}) async {
+  Future<void> createWebDav({
+    String prefix = 'manual',
+    String Function(String vault)? wrap,
+  }) async {
     final id = vaultId;
     await _webDavRepository.ensureBackupDirectory(id);
     final now = DateTime.now().toUtc();
@@ -100,7 +116,12 @@ class BackupRepository {
         ? 'auto-${_dateStamp(now)}.pvlt'
         : '$prefix-${_timestamp(now)}.pvlt';
     try {
-      await _webDavRepository.uploadBackup(id, name, utf8.encode(export()));
+      final raw = export();
+      await _webDavRepository.uploadBackup(
+        id,
+        name,
+        utf8.encode(wrap == null ? raw : wrap(raw)),
+      );
     } on WebDavException catch (error) {
       if (prefix != 'auto' || error.statusCode != 412) rethrow;
       // Another device already created today's shared automatic backup.

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 
@@ -227,6 +228,14 @@ class _VaultHomeScreenState extends State<VaultHomeScreen>
                   label: '多选操作',
                 ),
               ),
+              PopupMenuItem(
+                value: _VaultMenuAction.importBackup,
+                enabled: !viewModel.busy,
+                child: const _MenuRow(
+                  icon: Icons.move_to_inbox_outlined,
+                  label: '从其他软件导入',
+                ),
+              ),
               const PopupMenuItem(
                 value: _VaultMenuAction.importKdbx,
                 child: _MenuRow(
@@ -239,6 +248,14 @@ class _VaultHomeScreenState extends State<VaultHomeScreen>
                 child: _MenuRow(
                   icon: Icons.file_upload_outlined,
                   label: '导出 KDBX',
+                ),
+              ),
+              PopupMenuItem(
+                value: _VaultMenuAction.exportCsv,
+                enabled: !viewModel.busy,
+                child: const _MenuRow(
+                  icon: Icons.table_chart_outlined,
+                  label: '导出通用表格',
                 ),
               ),
               const PopupMenuDivider(),
@@ -510,8 +527,10 @@ enum _VaultMenuAction {
   changeMasterPassword,
   deviceUnlock,
   autofill,
+  importBackup,
   importKdbx,
   exportKdbx,
+  exportCsv,
   multiSelect,
   lock,
   togglePasswords,
@@ -599,10 +618,14 @@ Future<void> _handleMenu(BuildContext context, _VaultMenuAction action) async {
       );
     case _VaultMenuAction.autofill:
       break;
+    case _VaultMenuAction.importBackup:
+      await _importBackup(context, viewModel);
     case _VaultMenuAction.importKdbx:
       await _importKdbx(context, viewModel);
     case _VaultMenuAction.exportKdbx:
       await _exportKdbx(context, viewModel);
+    case _VaultMenuAction.exportCsv:
+      await _exportCsv(context, viewModel);
     case _VaultMenuAction.multiSelect:
       viewModel.startSelectionMode();
     case _VaultMenuAction.lock:

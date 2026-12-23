@@ -43,6 +43,7 @@ class _PineVaultAppState extends State<PineVaultApp>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    widget.backupViewModel.attachAppearance(_appearance);
     _appearance.load();
   }
 
